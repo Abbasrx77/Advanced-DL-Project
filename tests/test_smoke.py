@@ -16,6 +16,8 @@ MODULES = sorted(m.name for m in pkgutil.walk_packages(src.__path__, prefix="src
 
 @pytest.mark.parametrize("module", MODULES)
 def test_module_imports(module: str) -> None:
+    if module == "src.app.app":
+        pytest.importorskip("gradio", reason="install requirements.txt for full smoke")
     importlib.import_module(module)
 
 
