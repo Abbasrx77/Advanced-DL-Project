@@ -1,0 +1,226 @@
+{
+  "model": "baseline",
+  "split": "val",
+  "seed": 42,
+  "n_samples": 4050,
+  "accuracy": 0.9051851851851852,
+  "precision_macro": 0.9024640296729514,
+  "recall_macro": 0.9008666666666667,
+  "f1_macro": 0.9015085901531401,
+  "per_class": {
+    "AnnualCrop": {
+      "precision": 0.8843683083511777,
+      "recall": 0.9177777777777778,
+      "f1": 0.9007633587786259,
+      "support": 450
+    },
+    "Forest": {
+      "precision": 0.9887387387387387,
+      "recall": 0.9755555555555555,
+      "f1": 0.9821029082774049,
+      "support": 450
+    },
+    "HerbaceousVegetation": {
+      "precision": 0.8669623059866962,
+      "recall": 0.8688888888888889,
+      "f1": 0.8679245283018868,
+      "support": 450
+    },
+    "Highway": {
+      "precision": 0.8104395604395604,
+      "recall": 0.7866666666666666,
+      "f1": 0.7983761840324763,
+      "support": 375
+    },
+    "Industrial": {
+      "precision": 0.9641873278236914,
+      "recall": 0.9333333333333333,
+      "f1": 0.948509485094851,
+      "support": 375
+    },
+    "Pasture": {
+      "precision": 0.9075342465753424,
+      "recall": 0.8833333333333333,
+      "f1": 0.8952702702702703,
+      "support": 300
+    },
+    "PermanentCrop": {
+      "precision": 0.8382749326145552,
+      "recall": 0.8293333333333334,
+      "f1": 0.8337801608579088,
+      "support": 375
+    },
+    "Residential": {
+      "precision": 0.9626373626373627,
+      "recall": 0.9733333333333334,
+      "f1": 0.9679558011049724,
+      "support": 450
+    },
+    "River": {
+      "precision": 0.8126582278481013,
+      "recall": 0.856,
+      "f1": 0.8337662337662337,
+      "support": 375
+    },
+    "SeaLake": {
+      "precision": 0.9888392857142857,
+      "recall": 0.9844444444444445,
+      "f1": 0.9866369710467706,
+      "support": 450
+    }
+  },
+  "classes": [
+    "AnnualCrop",
+    "Forest",
+    "HerbaceousVegetation",
+    "Highway",
+    "Industrial",
+    "Pasture",
+    "PermanentCrop",
+    "Residential",
+    "River",
+    "SeaLake"
+  ],
+  "confusion_matrix": [
+    [
+      413,
+      0,
+      0,
+      5,
+      0,
+      1,
+      10,
+      0,
+      19,
+      2
+    ],
+    [
+      0,
+      439,
+      5,
+      0,
+      0,
+      4,
+      0,
+      0,
+      0,
+      2
+    ],
+    [
+      5,
+      3,
+      391,
+      10,
+      2,
+      10,
+      15,
+      10,
+      4,
+      0
+    ],
+    [
+      12,
+      0,
+      5,
+      295,
+      4,
+      3,
+      16,
+      1,
+      39,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      8,
+      350,
+      0,
+      11,
+      5,
+      0,
+      0
+    ],
+    [
+      3,
+      2,
+      17,
+      2,
+      0,
+      265,
+      6,
+      0,
+      4,
+      1
+    ],
+    [
+      12,
+      0,
+      24,
+      13,
+      5,
+      3,
+      311,
+      1,
+      6,
+      0
+    ],
+    [
+      3,
+      0,
+      7,
+      1,
+      1,
+      0,
+      0,
+      438,
+      0,
+      0
+    ],
+    [
+      14,
+      0,
+      1,
+      30,
+      1,
+      6,
+      2,
+      0,
+      321,
+      0
+    ],
+    [
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2,
+      443
+    ]
+  ],
+  "model_family": "svm",
+  "model_params": {
+    "C": 10,
+    "gamma": 0.001
+  },
+  "features": {
+    "groups": [
+      "color",
+      "texture",
+      "hog"
+    ],
+    "color_bins": 16,
+    "lbp_points": 8,
+    "lbp_radius": 1,
+    "hog_orientations": 9,
+    "hog_pixels_per_cell": 16,
+    "hog_cells_per_block": 2,
+    "image_size": 64,
+    "n_jobs": -1
+  }
+}
