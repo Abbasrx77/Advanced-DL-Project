@@ -23,7 +23,26 @@ data:
   batch_size: 64
   num_workers: 0    # 0 = chargement dans le processus principal (le plus portable)
 
-baseline: {}
+baseline:
+  n_jobs: -1                  # processus parallèles pour l'extraction des descripteurs
+  features:
+    groups: [color, texture, hog]   # blocs de descripteurs utilisés (voir src/baseline/features.py)
+    color_bins: 16            # bins de l'histogramme de chaque canal R, G, B
+    lbp_points: 8             # voisins du LBP (texture)
+    lbp_radius: 1
+    hog_orientations: 9
+    hog_pixels_per_cell: 16   # 64 / 16 = grille 4x4 de cellules
+    hog_cells_per_block: 2
+  selection_metric: f1_macro  # critère de choix du modèle, calculé sur la VALIDATION
+  search:                     # grilles de recherche (toutes évaluées sur la validation)
+    svm:
+      C: [3, 10, 30, 100]
+      gamma: [0.0003, 0.001, 0.003]
+    random_forest:
+      n_estimators: [200, 400]
+      max_depth: [null, 30]
+    logreg:
+      C: [0.1, 1, 10]
 
 dl: {}
 
