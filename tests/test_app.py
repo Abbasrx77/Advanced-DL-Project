@@ -7,14 +7,20 @@ import os
 import pytest
 from PIL import Image
 
-# Force stubs for deterministic CI
 os.environ["EUROSAT_USE_STUBS"] = "1"
 
 from src.app.orchestrator import Orchestrator
 from src.data.classes import CLASSES
 from src.tools.classify_tools import classify_baseline, classify_dl, format_predictions_comparison
+from src.tools.component_status import all_component_statuses
 from src.tools.generate_tool import generate_images
-from src.tools.langchain_tools import build_langchain_tools, tool_catalog
+from src.tools.langchain_chains import Scenario
+from src.tools.langchain_tools import (
+    build_langchain_tools,
+    invoke_tool,
+    tool_catalog,
+    tools_by_name,
+)
 from src.tools.rag_tool import ask_knowledge_base
 
 
@@ -44,12 +50,24 @@ def test_rag_stub_empty_question() -> None:
     assert ans.insufficient_evidence
 
 
+def test_status_forced_stubs() -> None:
+    statuses = all_component_statuses()
+    assert all(st.is_stub for st in statuses.values())
+
+
+def test_langchain_invoke_classifiers(rgb_image: Image.Image) -> None:
+    tools = tools_by_name(build_langchain_tools(image=rgb_image))
+    out = invoke_tool(tools, "classify_baseline")
+    assert out["backend"] == "stub"
+    assert out["model"] == "baseline"
+
+
 def test_orchestrator_scenario_a(rgb_image: Image.Image) -> None:
     orch = Orchestrator()
     resp = orch.run_classification(rgb_image)
     assert "classify_baseline" in resp.tools_used
     assert len(resp.predictions) == 2
-    assert "Prédictions" in resp.text
+    assert "stub" in resp.text
 
 
 def test_orchestrator_scenario_b() -> None:
@@ -57,6 +75,7 @@ def test_orchestrator_scenario_b() -> None:
     resp = orch.run_generation_pipeline("Forest", n=2, seed=1)
     assert resp.generation is not None
     assert len(resp.generation.images) == 2
+    assert "(stub)" in resp.text or "stub" in resp.text
 
 
 def test_orchestrator_scenario_c(rgb_image: Image.Image) -> None:
@@ -66,17 +85,23 @@ def test_orchestrator_scenario_c(rgb_image: Image.Image) -> None:
     assert "ask_knowledge_base" in resp.tools_used
 
 
+def test_handle_routes_scenarios(rgb_image: Image.Image) -> None:
+    orch = Orchestrator()
+    a = orch.handle(Scenario.CLASSIFICATION, image=rgb_image)
+    b = orch.handle(Scenario.GENERATION, label="Forest", n=1, seed=1)
+    c = orch.handle(Scenario.QUESTION, question="test", image=rgb_image)
+    assert a.predictions and b.generation and c.rag_answer
+
+
 def test_langchain_tool_catalog() -> None:
     names = set(tool_catalog())
     assert "classify_baseline" in names
     assert "generate_images" in names
-    tools = build_langchain_tools()
-    assert len(tools) >= 4
 
 
-def test_comparison_markdown() -> None:
+def test_comparison_skips_divergence_with_stub() -> None:
     b = classify_baseline(Image.new("RGB", (64, 64), (0, 0, 0)))
     d = classify_dl(Image.new("RGB", (64, 64), (255, 255, 255)))
-    text = format_predictions_comparison([b, d])
-    assert "baseline" in text
-    assert "dl" in text
+    text = format_predictions_comparison([(b, True), (d, True)])
+    assert "Divergence" not in text
+    assert "stub" in text

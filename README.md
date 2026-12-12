@@ -107,10 +107,9 @@ Les poids ne sont pas versionnés dans Git. Lien de téléchargement : _à compl
 python -m src.app.app
 ```
 
-Par défaut (`app.use_stubs: true` dans `configs/default.yaml`), l'interface tourne avec des
-**modèles factices** pour les trois scénarios (classification, génération, questions RAG).
-Quand les poids sont dans `models/` et les composants fusionnés, passer
-`EUROSAT_USE_STUBS=0` ou mettre `app.use_stubs: false` pour brancher les vrais modules.
+Par défaut (`app.use_stubs: false`), l'application charge les **vrais composants** dès que
+les poids sont dans `models/` ; sinon le **stub** est utilisé et affiché clairement dans l'UI.
+Pour forcer une démo hors ligne : `EUROSAT_USE_STUBS=1` ou `app.use_stubs: true`.
 
 Voir `docs/app_orchestration.md` pour le routage, les outils LangChain et la gestion d'erreurs.
 

@@ -4,50 +4,48 @@ Propriétaire : **Omar** (lot 5, branche `feature/app`).
 
 ## Rôle
 
-L'application assemble les composants des autres lots via des **outils** dans `src/tools/`,
-sans dupliquer la logique métier (entraînement, RAG, génération restent dans leurs dossiers).
+Chaque scénario est une **chaîne LangChain** (`langchain_core.runnables.RunnableLambda`)
+qui appelle uniquement des **`StructuredTool.invoke()`** définis dans `langchain_tools.py`.
+L'orchestrateur (`src/app/orchestrator.py`) ne court-circuite plus les outils.
 
 ## Routage
 
-| Scénario | Déclencheur UI | Outils appelés (ordre) |
-|----------|----------------|------------------------|
-| **A** Classification | Onglet A | `classify_baseline`, `classify_dl` + lecture `reports/metrics/*.json` |
-| **B** Génération → classification | Onglet B | `generate_images`, puis `classify_baseline` et `classify_dl` sur chaque image |
-| **C** Question + image | Onglet C | optionnel `classify_dl`, puis `ask_knowledge_base` avec `predicted_label` |
+| Scénario | Enum `Scenario` | Chaîne | Outils LangChain (ordre) |
+|----------|-----------------|--------|---------------------------|
+| **A** | `CLASSIFICATION` | `_chain_classification` | `classify_baseline`, `classify_dl` |
+| **B** | `GENERATION` | `_chain_generation_scoped` | `generate_images`, puis `classify_*` par image |
+| **C** | `QUESTION` | `_chain_question` | `classify_dl` (optionnel), `ask_knowledge_base` |
 
-L'implémentation vit dans `src/app/orchestrator.py` (`Orchestrator`).
+Point d'entrée unique :
 
-## LangChain
+```python
+orchestrator.handle(Scenario.CLASSIFICATION, image=...)
+orchestrator.handle(Scenario.GENERATION, label=..., n=..., seed=...)
+orchestrator.handle(Scenario.QUESTION, question=..., image=...)
+```
 
-`src/tools/langchain_tools.py` expose les mêmes fonctions comme `StructuredTool`
-(pour un agent LangChain futur ou pour la documentation du rapport).
-L'UI Gradio appelle directement l'orchestrateur pour un comportement déterministe en démo.
+Les handlers Gradio appellent `run_*`, qui délèguent à `handle()`.
 
-## Stubs vs composants réels
+## Stubs vs modèles entraînés
 
-- `configs/default.yaml` → `app.use_stubs: true` par défaut.
-- Variable d'environnement `EUROSAT_USE_STUBS=0` force les vrais modules si les poids existent :
-  - `models/baseline.joblib`
-  - `models/dl.pt`
-  - `models/generative.pt`
-- `src/tools/_loaders.py` retombe sur les stubs si le fichier manque ou si le composant lève encore `NotImplementedError`.
+- `component_status.py` décrit chaque backend (`real` / `stub` + raison).
+- Le bandeau Gradio liste **baseline, dl, generative, rag**.
+- Chaque sortie d'outil JSON inclut `"backend": "real" | "stub"`.
+- La comparaison baseline/DL n'affiche une **divergence** que entre modèles **réels** ;
+  si l'un est en stub, un message explicite remplace une fausse divergence.
+
+Configuration :
+
+- `app.use_stubs: false` par défaut (`configs/default.yaml`).
+- `EUROSAT_USE_STUBS=1` ou `app.use_stubs: true` force tous les stubs (démo hors ligne).
 
 ## Gestion des erreurs
 
-- Image ou question manquante : message utilisateur explicite, pas de crash Gradio.
-- Échec d'un classifieur en scénario A : l'autre peut répondre ; avertissements listés.
-- RAG en échec : `RagAnswer` avec `insufficient_evidence=True` et message d'erreur.
-- Pas d'affirmation factuelle inventée lorsque le RAG signale des preuves insuffisantes.
+- Entrées manquantes, échec d'un outil : message Markdown, pas de crash Gradio.
+- RAG : `insufficient_evidence` + backend affiché.
 
 ## Lancer la démo
 
 ```bash
 python -m src.app.app
 ```
-
-Démo hors ligne : garder `app.use_stubs: true` (aucun Ollama ni GPU requis).
-
-## Démo de secours
-
-Enregistrer une capture vidéo des trois onglets avec les stubs avant la soutenance ;
-relancer la même session si les modèles réels ne sont pas disponibles sur la machine de présentation.

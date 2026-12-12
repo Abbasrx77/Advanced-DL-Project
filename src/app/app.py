@@ -1,9 +1,6 @@
 """Gradio application for the EuroSAT multimodal assistant.
 
 Run with: ``python -m src.app.app``
-
-Environment:
-    EUROSAT_USE_STUBS=1   force stub models (default: auto — stubs if weights missing).
 """
 
 from __future__ import annotations
@@ -14,19 +11,10 @@ import gradio as gr
 
 from src.app.orchestrator import Orchestrator
 from src.data.classes import CLASSES
-from src.tools._loaders import use_stubs
+from src.tools.component_status import format_status_banner
 
 logger = logging.getLogger(__name__)
 _orchestrator = Orchestrator()
-
-
-def _status_banner() -> str:
-    mode = "**stubs (démo)**" if use_stubs() else "**composants réels** (poids détectés ou forcés)"
-    return (
-        f"Mode : {mode}. "
-        "Les trois scénarios A (classification), B (génération → classification) et "
-        "C (question + RAG) sont branchés sur l'orchestrateur LangChain."
-    )
 
 
 def scenario_a(image: object) -> str:
@@ -49,7 +37,10 @@ def scenario_b(
     )
     gallery = []
     if response.generation is not None:
-        gallery = [(img, f"{response.generation.label} #{i + 1}") for i, img in enumerate(response.generation.images)]
+        gallery = [
+            (img, f"{response.generation.label} #{i + 1}")
+            for i, img in enumerate(response.generation.images)
+        ]
     logger.info("scenario B tools=%s", response.tools_used)
     return response.text, gallery
 
@@ -68,12 +59,12 @@ def build_app() -> gr.Blocks:
     """Build the Gradio interface with its three tabs."""
     with gr.Blocks(title="EuroSAT Assistant") as demo:
         gr.Markdown("# EuroSAT Assistant")
-        gr.Markdown(_status_banner())
+        gr.Markdown(format_status_banner())
 
         with gr.Tab("A — Classification"):
             gr.Markdown(
                 "Téléversez une image **64×64 RGB** (EuroSAT). "
-                "Les modèles baseline et deep learning sont appelés en parallèle ; "
+                "LangChain enchaîne les outils baseline et deep learning ; "
                 "les métriques de test s'affichent si elles sont dans `reports/metrics/`."
             )
             with gr.Row():
@@ -85,7 +76,7 @@ def build_app() -> gr.Blocks:
         with gr.Tab("B — Génération puis classification"):
             gr.Markdown(
                 "Génère des images conditionnelles pour une classe, puis les fait classer "
-                "par la baseline et le modèle DL (scénario d'évaluation du génératif)."
+                "via les outils LangChain (scénario d'évaluation du génératif)."
             )
             with gr.Row():
                 b_label = gr.Dropdown(choices=list(CLASSES), label="Classe cible", value=CLASSES[0])
@@ -104,8 +95,8 @@ def build_app() -> gr.Blocks:
         with gr.Tab("C — Question sur l'image"):
             gr.Markdown(
                 "Posez une question sur l'occupation des sols. "
-                "Si une image est fournie, le classifieur DL fournit une classe optionnelle au RAG ; "
-                "les réponses citent les sources ou signalent un manque de preuves."
+                "La chaîne LangChain peut classer l'image puis interroger le RAG ; "
+                "chaque étape indique stub ou modèle entraîné."
             )
             c_image = gr.Image(type="pil", label="Image (optionnelle)", height=220)
             c_question = gr.Textbox(
@@ -124,9 +115,8 @@ def build_app() -> gr.Blocks:
 
         gr.Markdown(
             "---\n"
-            "**Orchestration** : `src/app/orchestrator.py` route chaque scénario vers les outils "
-            "`src/tools/` (wrappers LangChain dans `langchain_tools.py`). "
-            "Remplacez les stubs en déposant les poids dans `models/` et en fusionnant les composants."
+            "Orchestration : `langchain_chains.py` (Runnable) → `StructuredTool.invoke` "
+            "dans `langchain_tools.py`. Voir `docs/app_orchestration.md`."
         )
     return demo
 

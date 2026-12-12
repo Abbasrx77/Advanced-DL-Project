@@ -97,4 +97,6 @@ class StubRag:
             f"Question reçue : « {q} ». "
             "Lancez `python -m src.rag.ingest` une fois Abbas a fusionné le composant RAG."
         )
-        return RagAnswer(answer=answer, sources=["stub://knowledge_base"], insufficient_evidence=True)
+        return RagAnswer(
+            answer=answer, sources=["stub://knowledge_base"], insufficient_evidence=True
+        )

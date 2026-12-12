@@ -28,6 +28,6 @@ rag:
   embedding_model: "<à choisir>"
   vector_store: "<à choisir>"  # chroma | faiss
 
-# Application (Omar) — stubs tant que models/ est vide ou EUROSAT_USE_STUBS=1
+# Application (Omar) — forcer les stubs : EUROSAT_USE_STUBS=1 ou app.use_stubs: true
 app:
-  use_stubs: true
+  use_stubs: false

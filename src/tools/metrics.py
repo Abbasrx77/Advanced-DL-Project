@@ -34,6 +34,10 @@ def format_metrics_markdown(metrics: dict[str, Any]) -> str:
         lines.append(f"**{model}**")
         for key in ("accuracy", "precision_macro", "recall_macro", "f1_macro"):
             if key in data:
-                lines.append(f"- {key}: `{data[key]:.4f}`" if isinstance(data[key], float) else f"- {key}: `{data[key]}`")
+                lines.append(
+                    f"- {key}: `{data[key]:.4f}`"
+                    if isinstance(data[key], float)
+                    else f"- {key}: `{data[key]}`"
+                )
         lines.append("")
     return "\n".join(lines).strip()
