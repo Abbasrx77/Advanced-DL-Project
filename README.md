@@ -111,7 +111,9 @@ La graine et les hyperparamètres sont lus dans `configs/default.yaml`.
   `float32` `(3, 64, 64)` avec `pixel / 255` puis `(x - 0.5) / 0.5`, donc valeurs dans
   `[-1, 1]` (compatible avec une sortie `tanh` de générateur ; `tensor_to_pil` est l'inverse
   exact). `get_eval_transform` est déterministe ; `get_train_transform` ajoute des
-  retournements horizontaux/verticaux et des rotations de 90° aléatoires.
+  retournements horizontaux/verticaux et des rotations de 90° aléatoires (tirés avec PyTorch :
+  `torch.manual_seed` suffit à les reproduire). Une image non carrée (upload dans l'app) est
+  redimensionnée en 64×64 **sans conserver le ratio** : elle est donc déformée.
 - **Utilisation** :
   ```python
   from src.config import load_config

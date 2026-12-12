@@ -10,7 +10,6 @@ real-image tensors live in the same space. :func:`tensor_to_pil` is the exact in
 
 from __future__ import annotations
 
-import random
 from collections.abc import Callable
 
 import torch
@@ -44,7 +43,8 @@ class RandomRotate90:
 
     def __call__(self, image: Image.Image) -> Image.Image:
         """Return the image rotated by 0, 90, 180 or 270 degrees."""
-        return image.rotate(90 * random.randint(0, 3))
+        # torch.randint (not Python's random) so that torch.manual_seed makes training reproducible
+        return image.rotate(90 * int(torch.randint(0, 4, (1,)).item()))
 
     def __repr__(self) -> str:
         return f"{self.__class__.__name__}()"

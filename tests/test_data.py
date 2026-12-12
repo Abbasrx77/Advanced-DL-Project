@@ -91,3 +91,15 @@ def test_dataset_item(fake_root: Path) -> None:
     tensor, target = dataset[0]
     assert tensor.shape == (3, 64, 64)
     assert target == CLASS_TO_IDX[splits["val"][0][1]]
+
+
+def test_train_transform_is_reproducible_with_torch_seed() -> None:
+    pixels = np.random.default_rng(4).integers(0, 256, (64, 64, 3), dtype=np.uint8)
+    image = Image.fromarray(pixels)
+    transform = get_train_transform(64)
+
+    def draw() -> list[torch.Tensor]:
+        torch.manual_seed(123)
+        return [transform(image) for _ in range(20)]
+
+    assert all(torch.equal(a, b) for a, b in zip(draw(), draw(), strict=True))
