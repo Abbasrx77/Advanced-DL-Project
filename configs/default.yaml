@@ -27,3 +27,7 @@ rag:
   llm_model: "<à choisir>"
   embedding_model: "<à choisir>"
   vector_store: "<à choisir>"  # chroma | faiss
+
+# Application (Omar) — forcer les stubs : EUROSAT_USE_STUBS=1 ou app.use_stubs: true
+app:
+  use_stubs: false
