@@ -92,6 +92,10 @@ La graine et les hyperparamètres sont lus dans `configs/default.yaml`.
 |-------|----------|
 | Télécharger les données | `python -m src.data.download` |
 | Figer les splits (déjà versionnés dans `splits/`) | `python -m src.data.splits` |
+| Entraîner la baseline (recherche sur la validation, écrit `models/baseline.joblib`) | `python -m src.baseline.train` |
+| Ablation des blocs de descripteurs (validation) | `python -m src.baseline.train --ablation` |
+| Évaluer la baseline sur la validation | `python -m src.baseline.evaluate --split val` |
+| Évaluation **finale** de la baseline sur le test (une seule fois) | `python -m src.baseline.evaluate --split test --final` |
 | Entraîner et évaluer le classifieur DL | _à compléter_ |
 | Entraîner et évaluer le modèle génératif | _à compléter_ |
 | Construire la base vectorielle et évaluer le RAG | _à compléter_ |
