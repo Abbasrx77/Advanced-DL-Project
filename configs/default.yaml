@@ -11,11 +11,17 @@ paths:
   reports: reports/
   knowledge_base: knowledge_base/
 
+# Ratios proposés par le lot 1 (à valider en équipe) : 27 000 images ->
+# 18 900 train / 4 050 val / 4 050 test, stratifiés par classe.
 split:
-  train: null       # À VALIDER EN ÉQUIPE
-  val: null         # À VALIDER EN ÉQUIPE
-  test: null        # À VALIDER EN ÉQUIPE
-  stratified: true  # À VALIDER EN ÉQUIPE
+  train: 0.70
+  val: 0.15
+  test: 0.15
+  stratified: true
+
+data:
+  batch_size: 64
+  num_workers: 0    # 0 = chargement dans le processus principal (le plus portable)
 
 baseline: {}
 

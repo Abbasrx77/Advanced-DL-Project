@@ -90,11 +90,37 @@ La graine et les hyperparamètres sont lus dans `configs/default.yaml`.
 
 | Étape | Commande |
 |-------|----------|
-| Télécharger les données et figer les splits | _à compléter_ |
-| Entraîner et évaluer la baseline | _à compléter_ |
+| Télécharger les données | `python -m src.data.download` |
+| Figer les splits (déjà versionnés dans `splits/`) | `python -m src.data.splits` |
 | Entraîner et évaluer le classifieur DL | _à compléter_ |
 | Entraîner et évaluer le modèle génératif | _à compléter_ |
 | Construire la base vectorielle et évaluer le RAG | _à compléter_ |
+
+### Données, splits et prétraitement
+
+- **Source** : EuroSAT RGB, 27 000 images Sentinel-2 de 64×64 pixels, 10 classes (2 000 à
+  3 000 images par classe). `download.py` récupère l'archive sur le miroir Hugging Face
+  `torchgeo/eurosat` (le serveur officiel du DFKI ne répond pas toujours) ; le contenu est celui
+  de l'archive officielle. Les images sont extraites dans `data/2750/<classe>/` (ignoré par Git).
+- **Splits** : 70 % train / 15 % val / 15 % test (18 900 / 4 050 / 4 050 images), **stratifiés
+  par classe** (chaque classe est coupée séparément avec les mêmes proportions), graine `42`
+  lue dans `configs/default.yaml`. Les fichiers `splits/{train,val,test}.csv` (colonnes
+  `path,label`) sont versionnés : **ne pas les régénérer**, tout le monde doit utiliser les mêmes.
+  Le test set ne sert qu'à l'évaluation finale.
+- **Prétraitement** (`src/data/transforms.py`, à utiliser tel quel) : image PIL RGB → tenseur
+  `float32` `(3, 64, 64)` avec `pixel / 255` puis `(x - 0.5) / 0.5`, donc valeurs dans
+  `[-1, 1]` (compatible avec une sortie `tanh` de générateur ; `tensor_to_pil` est l'inverse
+  exact). `get_eval_transform` est déterministe ; `get_train_transform` ajoute des
+  retournements horizontaux/verticaux et des rotations de 90° aléatoires (tirés avec PyTorch :
+  `torch.manual_seed` suffit à les reproduire). Une image non carrée (upload dans l'app) est
+  redimensionnée en 64×64 **sans conserver le ratio** : elle est donc déformée.
+- **Utilisation** :
+  ```python
+  from src.config import load_config
+  from src.data.dataset import build_dataloaders
+
+  loaders = build_dataloaders(load_config())  # {"train": ..., "val": ..., "test": ...}
+  ```
 
 ### Poids des modèles
 
@@ -111,6 +137,7 @@ python -m src.app.app
 
 - **EuroSAT** : « EuroSAT: A Novel Dataset and Deep Learning Benchmark for Land Use and Land Cover
   Classification », IEEE JSTARS, 2019 (https://arxiv.org/abs/1709.00029).
-  Licence : _à vérifier et compléter_.
+  Licence : MIT (dépôt officiel https://github.com/phelber/EuroSAT) ; images issues de
+  Sentinel-2 (programme Copernicus, accès libre).
 - **Base de connaissances** : voir `knowledge_base/sources.md`.
 - **Modèles pré-entraînés et LLM** : _à compléter_ (nom, source, licence).
