@@ -96,7 +96,7 @@ La graine et les hyperparamètres sont lus dans `configs/default.yaml`.
 | Ablation des blocs de descripteurs (validation) | `python -m src.baseline.train --ablation` |
 | Évaluer la baseline sur la validation | `python -m src.baseline.evaluate --split val` |
 | Évaluation **finale** de la baseline sur le test (une seule fois) | `python -m src.baseline.evaluate --split test --final` |
-| Entraîner et évaluer le classifieur DL | _à compléter_ |
+| Entraîner et évaluer le classifieur DL | `python -m src.dl.train` et `python -m src.dl.evaluate --split val` |
 | Entraîner et évaluer le modèle génératif | _à compléter_ |
 | Construire la base vectorielle et évaluer le RAG | _à compléter_ |
 
@@ -128,8 +128,7 @@ La graine et les hyperparamètres sont lus dans `configs/default.yaml`.
 
 ### Poids des modèles
 
-Les poids ne sont pas versionnés dans Git. Lien de téléchargement : _à compléter_
-(GitHub Releases ou Drive). Les placer dans `models/`.
+Les poids ne sont pas versionnés dans Git. Lien de téléchargement (`dl_best.pt`, v1 ResNet18) : https://github.com/Abbasrx77/Advanced-DL-Project/releases/download/v1-dl/dl_best.pt . Placer le fichier dans `models/dl_best.pt`.
 
 ## Lancer l'application
 
@@ -144,4 +143,4 @@ python -m src.app.app
   Licence : MIT (dépôt officiel https://github.com/phelber/EuroSAT) ; images issues de
   Sentinel-2 (programme Copernicus, accès libre).
 - **Base de connaissances** : voir `knowledge_base/sources.md`.
-- **Modèles pré-entraînés et LLM** : _à compléter_ (nom, source, licence).
+- **Modèles pré-entraînés et LLM** : `torchvision` `ResNet18` (`ResNet18_Weights.DEFAULT`, poids pré-entraînés ImageNet, licence Apache-2.0) ; LLM et embeddings : _à compléter_.
