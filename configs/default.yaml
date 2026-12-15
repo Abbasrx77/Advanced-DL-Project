@@ -46,7 +46,23 @@ baseline:
 
 dl: {}
 
-generative: {}
+generative:
+  # GAN conditionnel (DCGAN + BatchNorm conditionnelle dans G, discriminateur à projection
+  # avec normalisation spectrale). Voir src/generative/model.py et docs/generative.md.
+  z_dim: 128             # taille du bruit z
+  g_channels: 32         # largeur de base du générateur (8c -> 4c -> 2c -> c -> c)
+  d_channels: 32         # largeur de base du discriminateur (c -> 2c -> 4c -> 8c)
+  epochs: 30
+  batch_size: 64
+  lr_g: 0.0001           # TTUR : le discriminateur apprend plus vite que le générateur
+  lr_d: 0.0004
+  betas: [0.0, 0.9]      # Adam, réglage standard des GAN à perte hinge
+  ema_decay: 0.999       # moyenne mobile des poids de G, utilisée pour générer
+  checkpoint_name: generator.pt
+  num_threads: 0         # 0 = choix automatique de PyTorch (CPU)
+  eval:
+    n_per_class: 200     # images générées par classe pour l'évaluation par les classifieurs
+    seed: 0
 
 rag:
   llm_model: "<à choisir>"
