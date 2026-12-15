@@ -17,11 +17,14 @@ split:
   test: null        # À VALIDER EN ÉQUIPE
   stratified: true  # À VALIDER EN ÉQUIPE
 
-baseline: {}
+baseline:
+  checkpoint_name: baseline.joblib
 
-dl: {}
+dl:
+  checkpoint_name: dl.pt
 
-generative: {}
+generative:
+  checkpoint_name: generative.pt
 
 rag:
   llm_model: "<à choisir>"
@@ -31,3 +34,4 @@ rag:
 # Application (Omar) — forcer les stubs : EUROSAT_USE_STUBS=1 ou app.use_stubs: true
 app:
   use_stubs: false
+  router_llm: "<à choisir>"  # optionnel : modèle Ollama pour router le texte libre

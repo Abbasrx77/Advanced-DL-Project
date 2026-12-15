@@ -10,7 +10,7 @@ from PIL import Image
 
 from src.interfaces import GenerationResult, Prediction, RagAnswer
 from src.tools.classify_tools import format_predictions_comparison
-from src.tools.langchain_chains import Scenario, build_scenario_chain
+from src.tools.langchain_chains import Scenario, build_free_text_router, build_scenario_chain
 from src.tools.langchain_tools import prediction_from_tool_output
 from src.tools.metrics import format_metrics_markdown, load_metrics
 from src.tools.rag_tool import format_rag_answer
@@ -27,6 +27,7 @@ class AssistantResponse:
     predictions: list[Prediction] = field(default_factory=list)
     generation: GenerationResult | None = None
     rag_answer: RagAnswer | None = None
+    routed_scenario: str | None = None
 
 
 def _parse_prediction_entry(entry: dict[str, Any]) -> tuple[Prediction, bool] | None:
@@ -36,21 +37,28 @@ def _parse_prediction_entry(entry: dict[str, Any]) -> tuple[Prediction, bool] | 
 
 
 class Orchestrator:
-    """Routes each request through LangChain ``Runnable`` chains that call ``StructuredTool``."""
+    """Routes requests through LangChain ``Runnable`` chains and ``StructuredTool``."""
 
     def __init__(self) -> None:
         self._chains = {scenario: build_scenario_chain(scenario) for scenario in Scenario}
+        self._free_text = build_free_text_router()
 
     def handle(self, scenario: Scenario | str, **inputs: Any) -> AssistantResponse:
-        """Route to scenario A, B or C via the matching LangChain chain."""
+        """Route explicitly to scenario A, B or C."""
         if isinstance(scenario, str):
             scenario = Scenario(scenario)
-        raw = self._chains[scenario].invoke(inputs)
-        if scenario == Scenario.CLASSIFICATION:
-            return self._response_classification(raw)
-        if scenario == Scenario.GENERATION:
-            return self._response_generation(raw)
-        return self._response_question(raw)
+        raw = self._chains[scenario].invoke({**inputs, "scenario": scenario.value})
+        return self._assemble(scenario, raw)
+
+    def run_free_text(self, message: str, image: Image.Image | None = None) -> AssistantResponse:
+        """Free-text entry: intent resolution + ``RunnableBranch`` to the right chain."""
+        raw = self._free_text.invoke({"message": message, "image": image})
+        routed = Scenario(raw.get("routed_scenario", Scenario.QUESTION.value))
+        response = self._assemble(routed, raw)
+        response.routed_scenario = routed.value
+        intro = f"_Scénario choisi par LangChain : **{routed.value}**_\n\n"
+        response.text = intro + response.text
+        return response
 
     def run_classification(self, image: Image.Image | None) -> AssistantResponse:
         return self.handle(Scenario.CLASSIFICATION, image=image)
@@ -84,6 +92,13 @@ class Orchestrator:
             classify_first=classify_first,
         )
 
+    def _assemble(self, scenario: Scenario, raw: dict[str, Any]) -> AssistantResponse:
+        if scenario == Scenario.CLASSIFICATION:
+            return self._response_classification(raw)
+        if scenario == Scenario.GENERATION:
+            return self._response_generation(raw)
+        return self._response_question(raw)
+
     def _response_classification(self, raw: dict[str, Any]) -> AssistantResponse:
         if raw.get("error") == "missing_image":
             return AssistantResponse(
@@ -115,9 +130,16 @@ class Orchestrator:
             text="\n".join(sections),
             tools_used=list(raw.get("tools_used", [])),
             predictions=preds,
+            routed_scenario=raw.get("routed_scenario"),
         )
 
     def _response_generation(self, raw: dict[str, Any]) -> AssistantResponse:
+        if raw.get("error"):
+            return AssistantResponse(
+                text=f"**Échec de la génération** — {raw['error']}",
+                tools_used=list(raw.get("tools_used", [])),
+                routed_scenario=raw.get("routed_scenario"),
+            )
         gen = raw.get("generation") or {}
         generation_result: GenerationResult | None = raw.get("generation_result")
         backend = gen.get("backend", "stub")
@@ -135,6 +157,7 @@ class Orchestrator:
             for row in raw["rows"]:
                 idx = row["index"] + 1
                 parts: list[str] = []
+                matches: list[bool] = []
                 for name in ("classify_baseline", "classify_dl"):
                     entry = row.get(name)
                     if not entry or "error" in entry:
@@ -144,20 +167,20 @@ class Orchestrator:
                     preds.append(pred)
                     src = "stub" if is_stub else "réel"
                     parts.append(f"{name}({src})→`{pred.label}`")
+                    if target:
+                        matches.append(pred.label == target)
                 mark = ""
-                if target and parts:
-                    ok = all(
-                        prediction_from_tool_output(row[n])[0].label == target
-                        for n in ("classify_baseline", "classify_dl")
-                        if n in row and "error" not in row[n]
-                    )
-                    mark = " ✓" if ok else " ?"
+                if target and matches:
+                    mark = " ✓" if all(matches) else " ?"
+                elif target and not matches:
+                    mark = " ✗"
                 lines.append(f"- Image {idx} : {' ; '.join(parts)}{mark}")
         return AssistantResponse(
             text="\n".join(lines),
             tools_used=list(raw.get("tools_used", [])),
             predictions=preds,
             generation=generation_result,
+            routed_scenario=raw.get("routed_scenario"),
         )
 
     def _response_question(self, raw: dict[str, Any]) -> AssistantResponse:
@@ -199,4 +222,5 @@ class Orchestrator:
             tools_used=list(raw.get("tools_used", [])),
             predictions=preds,
             rag_answer=rag,
+            routed_scenario=raw.get("routed_scenario"),
         )

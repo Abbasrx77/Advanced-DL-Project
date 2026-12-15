@@ -2,50 +2,27 @@
 
 Propriétaire : **Omar** (lot 5, branche `feature/app`).
 
-## Rôle
+## Entrées
 
-Chaque scénario est une **chaîne LangChain** (`langchain_core.runnables.RunnableLambda`)
-qui appelle uniquement des **`StructuredTool.invoke()`** définis dans `langchain_tools.py`.
-L'orchestrateur (`src/app/orchestrator.py`) ne court-circuite plus les outils.
+| Entrée | Routage |
+|--------|---------|
+| Onglets A / B / C | `Orchestrator.handle(Scenario, …)` → chaîne dédiée |
+| Onglet **Assistant texte libre** | `intent_router.resolve_intent` → **`RunnableBranch`** → chaîne A/B/C |
 
-## Routage
+Heuristiques (français) + option **`app.router_llm`** (Ollama) pour l'intention.
 
-| Scénario | Enum `Scenario` | Chaîne | Outils LangChain (ordre) |
-|----------|-----------------|--------|---------------------------|
-| **A** | `CLASSIFICATION` | `_chain_classification` | `classify_baseline`, `classify_dl` |
-| **B** | `GENERATION` | `_chain_generation_scoped` | `generate_images`, puis `classify_*` par image |
-| **C** | `QUESTION` | `_chain_question` | `classify_dl` (optionnel), `ask_knowledge_base` |
+## Outils
 
-Point d'entrée unique :
+`StructuredTool.invoke()` uniquement (`langchain_tools.py`). Le backend (`stub` / `real`) vient du **`LoadedComponent`** cache dans `_loaders.py` (invalidation si `mtime` du poids change).
 
-```python
-orchestrator.handle(Scenario.CLASSIFICATION, image=...)
-orchestrator.handle(Scenario.GENERATION, label=..., n=..., seed=...)
-orchestrator.handle(Scenario.QUESTION, question=..., image=...)
-```
+## Stubs
 
-Les handlers Gradio appellent `run_*`, qui délèguent à `handle()`.
+- Bandeau : `format_status_banner()` sur `demo.load` à chaque ouverture.
+- Pas de divergence baseline/DL si l'un des deux est stub.
 
-## Stubs vs modèles entraînés
+## Fichiers clés
 
-- `component_status.py` décrit chaque backend (`real` / `stub` + raison).
-- Le bandeau Gradio liste **baseline, dl, generative, rag**.
-- Chaque sortie d'outil JSON inclut `"backend": "real" | "stub"`.
-- La comparaison baseline/DL n'affiche une **divergence** que entre modèles **réels** ;
-  si l'un est en stub, un message explicite remplace une fausse divergence.
-
-Configuration :
-
-- `app.use_stubs: false` par défaut (`configs/default.yaml`).
-- `EUROSAT_USE_STUBS=1` ou `app.use_stubs: true` force tous les stubs (démo hors ligne).
-
-## Gestion des erreurs
-
-- Entrées manquantes, échec d'un outil : message Markdown, pas de crash Gradio.
-- RAG : `insufficient_evidence` + backend affiché.
-
-## Lancer la démo
-
-```bash
-python -m src.app.app
-```
+- `src/tools/langchain_chains.py` — chaînes et `build_free_text_router`
+- `src/tools/intent_router.py` — détection d'intention
+- `src/app/orchestrator.py` — assemblage Markdown
+- `docs/pr_feature_app.md` — texte PR pour Abbas

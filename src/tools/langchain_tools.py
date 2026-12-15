@@ -10,13 +10,8 @@ from PIL import Image
 
 from src.data.classes import CLASSES
 from src.interfaces import Prediction
+from src.tools._loaders import load_baseline, load_dl, load_generative, load_rag
 from src.tools.classify_tools import classify_baseline, classify_dl
-from src.tools.component_status import (
-    status_baseline,
-    status_dl,
-    status_generative,
-    status_rag,
-)
 from src.tools.generate_tool import generate_images
 from src.tools.rag_tool import ask_knowledge_base
 from src.tools.session import get_tool_session
@@ -58,7 +53,7 @@ def build_langchain_tools(
             raise ValueError("Aucune image dans la session LangChain.")
         pred = classify_baseline(session.image)
         return json.dumps(
-            _prediction_payload(pred, is_stub=status_baseline().is_stub),
+            _prediction_payload(pred, is_stub=load_baseline().is_stub),
             ensure_ascii=False,
         )
 
@@ -68,7 +63,7 @@ def build_langchain_tools(
             raise ValueError("Aucune image dans la session LangChain.")
         pred = classify_dl(session.image)
         return json.dumps(
-            _prediction_payload(pred, is_stub=status_dl().is_stub),
+            _prediction_payload(pred, is_stub=load_dl().is_stub),
             ensure_ascii=False,
         )
 
@@ -110,7 +105,7 @@ def build_langchain_tools(
                 "seed": result.seed,
                 "prompt": result.prompt,
                 "count": len(result.images),
-                "backend": "stub" if status_generative().is_stub else "real",
+                "backend": "stub" if load_generative().is_stub else "real",
             },
             ensure_ascii=False,
         )
@@ -118,7 +113,7 @@ def build_langchain_tools(
     def rag_tool(question: str, predicted_label: str = "") -> str:
         label = predicted_label.strip() or None
         ans = ask_knowledge_base(question, predicted_label=label)
-        rag_st = status_rag()
+        rag_st = load_rag()
         return json.dumps(
             {
                 "answer": ans.answer,

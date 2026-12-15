@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from pathlib import Path
 
 import pytest
 from PIL import Image
@@ -11,9 +12,10 @@ os.environ["EUROSAT_USE_STUBS"] = "1"
 
 from src.app.orchestrator import Orchestrator
 from src.data.classes import CLASSES
+from src.tools._loaders import all_loaded_statuses
 from src.tools.classify_tools import classify_baseline, classify_dl, format_predictions_comparison
-from src.tools.component_status import all_component_statuses
 from src.tools.generate_tool import generate_images
+from src.tools.intent_router import resolve_intent_heuristic
 from src.tools.langchain_chains import Scenario
 from src.tools.langchain_tools import (
     build_langchain_tools,
@@ -51,7 +53,7 @@ def test_rag_stub_empty_question() -> None:
 
 
 def test_status_forced_stubs() -> None:
-    statuses = all_component_statuses()
+    statuses = all_loaded_statuses()
     assert all(st.is_stub for st in statuses.values())
 
 
@@ -75,7 +77,7 @@ def test_orchestrator_scenario_b() -> None:
     resp = orch.run_generation_pipeline("Forest", n=2, seed=1)
     assert resp.generation is not None
     assert len(resp.generation.images) == 2
-    assert "(stub)" in resp.text or "stub" in resp.text
+    assert "stub" in resp.text
 
 
 def test_orchestrator_scenario_c(rgb_image: Image.Image) -> None:
@@ -91,6 +93,29 @@ def test_handle_routes_scenarios(rgb_image: Image.Image) -> None:
     b = orch.handle(Scenario.GENERATION, label="Forest", n=1, seed=1)
     c = orch.handle(Scenario.QUESTION, question="test", image=rgb_image)
     assert a.predictions and b.generation and c.rag_answer
+
+
+def test_free_text_routes_generation() -> None:
+    scenario, extra = resolve_intent_heuristic("Génère 3 images de forêt", has_image=False)
+    assert scenario == "generation"
+    assert extra["label"] == "Forest"
+    assert extra["n"] == 3
+    orch = Orchestrator()
+    resp = orch.run_free_text("Génère 3 images de forêt")
+    assert resp.routed_scenario == "generation"
+    assert resp.generation is not None
+
+
+def test_weight_fingerprint_detects_new_file(tmp_path: Path) -> None:
+    from src.tools._loaders import _fingerprint
+
+    joblib = tmp_path / "baseline.joblib"
+    assert _fingerprint(joblib, False) == ("missing",)
+    joblib.write_bytes(b"fake")
+    fp = _fingerprint(joblib, False)
+    assert fp[0] == "file"
+    joblib.write_bytes(b"updated")
+    assert _fingerprint(joblib, False) != fp
 
 
 def test_langchain_tool_catalog() -> None:

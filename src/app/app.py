@@ -17,6 +17,10 @@ logger = logging.getLogger(__name__)
 _orchestrator = Orchestrator()
 
 
+def refresh_banner() -> str:
+    return format_status_banner()
+
+
 def scenario_a(image: object) -> str:
     response = _orchestrator.run_classification(image)  # type: ignore[arg-type]
     logger.info("scenario A tools=%s", response.tools_used)
@@ -55,11 +59,45 @@ def scenario_c(question: str, image: object, classify_first: bool) -> str:
     return response.text
 
 
+def scenario_free(message: str, image: object) -> tuple[str, list]:
+    response = _orchestrator.run_free_text(
+        message=message,
+        image=image if image is not None else None,  # type: ignore[arg-type]
+    )
+    gallery = []
+    if response.generation is not None:
+        gallery = [
+            (img, f"{response.generation.label} #{i + 1}")
+            for i, img in enumerate(response.generation.images)
+        ]
+    logger.info("free-text scenario=%s tools=%s", response.routed_scenario, response.tools_used)
+    return response.text, gallery
+
+
 def build_app() -> gr.Blocks:
     """Build the Gradio interface with its three tabs."""
     with gr.Blocks(title="EuroSAT Assistant") as demo:
         gr.Markdown("# EuroSAT Assistant")
-        gr.Markdown(format_status_banner())
+        status_md = gr.Markdown(format_status_banner())
+        demo.load(refresh_banner, inputs=None, outputs=status_md)
+
+        with gr.Tab("Assistant — texte libre"):
+            gr.Markdown(
+                "Décrivez votre intention en langage naturel. LangChain détecte l'intention "
+                "(heuristiques, ou Ollama si `app.router_llm` est configuré) puis branche vers "
+                "la chaîne A, B ou C via un `RunnableBranch`."
+            )
+            with gr.Row():
+                f_message = gr.Textbox(
+                    label="Message",
+                    placeholder="Génère 3 images de forêt et classe-les",
+                    lines=2,
+                )
+            f_image = gr.Image(type="pil", label="Image (optionnelle)", height=200)
+            f_btn = gr.Button("Envoyer", variant="primary")
+            f_gallery = gr.Gallery(label="Images générées", columns=4, height="auto")
+            f_out = gr.Markdown()
+            f_btn.click(scenario_free, inputs=[f_message, f_image], outputs=[f_out, f_gallery])
 
         with gr.Tab("A — Classification"):
             gr.Markdown(
@@ -115,8 +153,8 @@ def build_app() -> gr.Blocks:
 
         gr.Markdown(
             "---\n"
-            "Orchestration : `langchain_chains.py` (Runnable) → `StructuredTool.invoke` "
-            "dans `langchain_tools.py`. Voir `docs/app_orchestration.md`."
+            "Orchestration : `intent_router` → `RunnableBranch` → `StructuredTool.invoke`. "
+            "Voir `docs/app_orchestration.md`."
         )
     return demo
 

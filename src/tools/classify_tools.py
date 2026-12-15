@@ -7,8 +7,7 @@ import logging
 from PIL import Image
 
 from src.interfaces import Prediction
-from src.tools._loaders import get_baseline_classifier, get_dl_classifier
-from src.tools.component_status import status_baseline, status_dl
+from src.tools._loaders import get_baseline_classifier, get_dl_classifier, load_baseline, load_dl
 
 logger = logging.getLogger(__name__)
 
@@ -36,7 +35,7 @@ def classify_dl(image: Image.Image) -> Prediction:
 
 
 def _backend_tag(model: str) -> str:
-    st = status_baseline() if model == "baseline" else status_dl()
+    st = load_baseline() if model == "baseline" else load_dl()
     return "stub" if st.is_stub else "modèle entraîné"
 
 
