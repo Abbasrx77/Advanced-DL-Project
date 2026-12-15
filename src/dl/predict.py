@@ -26,13 +26,16 @@ class DLClassifier:
         payload = torch.load(ckpt_path, map_location=self.device)
 
         model_cfg = dict(config)
+        merged_dl = dict(config.get("dl", {}))
         if isinstance(payload, dict) and "dl_config" in payload and payload["dl_config"]:
-            merged_dl = dict(config.get("dl", {}))
             merged_dl.update(payload["dl_config"])
-            model_cfg["dl"] = merged_dl
             state_dict = payload["model_state_dict"]
         else:
             state_dict = payload
+
+        # Do not download pretrained weights at inference time; state_dict is loaded below.
+        merged_dl["pretrained"] = False
+        model_cfg["dl"] = merged_dl
 
         self.model = build_model(model_cfg).to(self.device)
         self.model.load_state_dict(state_dict)
@@ -48,8 +51,7 @@ class DLClassifier:
             probabilities = torch.softmax(logits, dim=1)[0].cpu().tolist()
 
         probs = {
-            class_name: float(prob)
-            for class_name, prob in zip(CLASSES, probabilities, strict=True)
+            class_name: float(prob) for class_name, prob in zip(CLASSES, probabilities, strict=True)
         }
         best_label = max(probs, key=probs.get)
         confidence = float(probs[best_label])
