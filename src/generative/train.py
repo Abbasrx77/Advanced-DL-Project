@@ -20,6 +20,7 @@ Training recipe (standard, see SNGAN / SAGAN / BigGAN):
 - **EMA of the generator weights**: the weights used to generate are a moving average of the
   trained ones. It removes most of the epoch-to-epoch jitter of GAN training and gives cleaner
   images, at no training cost.
+- **Standing BatchNorm statistics** for the EMA generator (:func:`recalibrate_batchnorm`).
 - **Augmentation**: the same random flips and 90 degree rotations as
   ``get_train_transform`` (a rotated field is still a field), applied to whole batches for speed.
 """
@@ -115,6 +116,36 @@ def update_ema(ema: nn.Module, model: nn.Module, decay: float) -> None:
         p_ema.lerp_(p, 1.0 - decay)
     for b_ema, b in zip(ema.buffers(), model.buffers(), strict=True):
         b_ema.copy_(b)
+
+
+@torch.no_grad()
+def recalibrate_batchnorm(
+    generator: nn.Module, z_dim: int, n_batches: int = 50, batch_size: int = 64
+) -> None:
+    """Recompute the BatchNorm running statistics of ``generator`` ("standing statistics").
+
+    At inference the generator is in ``eval`` mode: BatchNorm then uses running averages of the
+    training statistics instead of the statistics of the current batch. For the EMA generator
+    those averages were measured on *other* weights (the trained ones), and the mismatch makes
+    the images duller and less varied. Here they are measured again with the EMA weights, as an
+    exact average over ``n_batches`` random batches (BigGAN, Brock et al., 2019).
+    """
+    bns = [m for m in generator.modules() if isinstance(m, nn.modules.batchnorm._BatchNorm)]
+    momenta = [bn.momentum for bn in bns]
+    for bn in bns:
+        bn.reset_running_stats()
+        bn.momentum = None  # None = cumulative average instead of exponential average
+    was_training = generator.training
+    generator.train()
+    device = next(generator.parameters()).device
+    rng = torch.Generator().manual_seed(1234)
+    for _ in range(n_batches):
+        z = torch.randn(batch_size, z_dim, generator=rng).to(device)
+        y = torch.randint(0, NUM_CLASSES, (batch_size,), generator=rng).to(device)
+        generator(z, y)
+    for bn, momentum in zip(bns, momenta, strict=True):
+        bn.momentum = momentum
+    generator.train(was_training)
 
 
 @torch.no_grad()
@@ -267,6 +298,7 @@ def train_gan(
                     [epoch + 1, *(round(means[k], 4) for k in sums), round(seconds, 1)]
                 )
 
+        recalibrate_batchnorm(ema, z_dim)
         save_generator(ema, config, ckpt_path, epoch + 1)
         sample_grid(ema, fixed_z, out_dir / "generative_progress" / f"epoch_{epoch + 1:03d}.png")
         torch.save(

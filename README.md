@@ -97,8 +97,12 @@ La graine et les hyperparamètres sont lus dans `configs/default.yaml`.
 | Évaluer la baseline sur la validation | `python -m src.baseline.evaluate --split val` |
 | Évaluation **finale** de la baseline sur le test (une seule fois) | `python -m src.baseline.evaluate --split test --final` |
 | Entraîner et évaluer le classifieur DL | _à compléter_ |
-| Entraîner et évaluer le modèle génératif | _à compléter_ |
+| Entraîner le modèle génératif (GAN conditionnel, `--resume` après interruption) | `python -m src.generative.train` |
+| Évaluer les images générées avec les classifieurs (SVM + ResNet18) | `python -m src.generative.evaluate` |
+| Générer des images à partir d'un texte | `python -m src.generative.generate "une forêt" --n 8` |
 | Construire la base vectorielle et évaluer le RAG | _à compléter_ |
+
+Détails, choix et résultats du modèle génératif : [`docs/generative.md`](docs/generative.md).
 
 ### Données, splits et prétraitement
 

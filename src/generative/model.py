@@ -13,7 +13,8 @@ Architecture (a DCGAN conditioned on the class, with the two standard conditioni
   normalisation (keeps D smooth, which stabilises GAN training). Conditioning uses the
   *projection* trick (Miyato & Koyama, 2018): ``D(x, y) = psi(h) + <embed(y), h>`` where
   ``h`` is the image feature vector. D therefore answers "is this a *real image of class y*?",
-  not only "is this a real image?".
+  not only "is this a real image?". A minibatch standard-deviation layer lets D see the
+  diversity of the batch, which fights mode collapse (G ignoring the noise ``z``).
 """
 
 from __future__ import annotations
@@ -114,6 +115,37 @@ class Generator(nn.Module):
         return torch.tanh(self.to_rgb(h))
 
 
+class MinibatchStdDev(nn.Module):
+    """Appends one channel: the feature standard deviation across groups of images.
+
+    Without it, D judges every image alone and cannot notice that all the fakes of a batch are
+    the same image (mode collapse). With it, a batch of identical images has an abnormally low
+    standard deviation that D learns to spot, which pushes G to produce varied images
+    (Karras et al., ProGAN, 2018).
+
+    Args:
+        group_size: Number of images per group (the batch size must be a multiple of it, or
+            smaller than it).
+    """
+
+    def __init__(self, group_size: int = 4) -> None:
+        super().__init__()
+        self.group_size = group_size
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        """``(B, C, H, W) -> (B, C + 1, H, W)``."""
+        b, c, h, w = x.shape
+        g = min(self.group_size, b)
+        if b % g:
+            g = 1
+        if g == 1:  # a single image: no batch statistics, append zeros
+            return torch.cat([x, x.new_zeros(b, 1, h, w)], dim=1)
+        groups = x.view(g, -1, c, h, w)  # image i is grouped with i + B/g, i + 2B/g, ...
+        std = (groups.var(dim=0, unbiased=False) + 1e-8).sqrt()  # (B/g, C, H, W)
+        std = std.mean(dim=(1, 2, 3)).view(-1, 1, 1, 1).repeat(g, 1, h, w)  # (B, 1, H, W)
+        return torch.cat([x, std], dim=1)
+
+
 class Discriminator(nn.Module):
     """Projection discriminator: ``(image, y) -> realism score`` (one scalar per image).
 
@@ -139,12 +171,18 @@ class Discriminator(nn.Module):
             down(2 * c, 4 * c),  # 16 -> 8
             down(4 * c, 8 * c),  # 8 -> 4
         )
+        self.mbstd = MinibatchStdDev()
+        self.final = nn.Sequential(
+            spectral_norm(nn.Conv2d(8 * c + 1, 8 * c, kernel_size=3, padding=1)),
+            nn.LeakyReLU(0.2, inplace=True),
+        )
         self.linear = spectral_norm(nn.Linear(8 * c, 1))
         self.embed = spectral_norm(nn.Embedding(num_classes, 8 * c))
 
     def forward(self, x: torch.Tensor, y: torch.Tensor) -> torch.Tensor:
         """Score each image ``x[i]`` as a real image of class ``y[i]``."""
-        h = self.features(x).sum(dim=(2, 3))  # global sum pooling -> (B, 8c)
+        h = self.final(self.mbstd(self.features(x)))
+        h = h.sum(dim=(2, 3))  # global sum pooling -> (B, 8c)
         projection = (self.embed(y) * h).sum(dim=1, keepdim=True)
         return (self.linear(h) + projection).squeeze(1)
 
