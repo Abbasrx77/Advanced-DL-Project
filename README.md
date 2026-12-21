@@ -134,6 +134,8 @@ Détails, choix et résultats du modèle génératif : [`docs/generative.md`](do
 
 Les poids ne sont pas versionnés dans Git. Lien de téléchargement (`dl_best.pt`, v1 ResNet18) : https://github.com/Abbasrx77/Advanced-DL-Project/releases/download/v1-dl/dl_best.pt . Placer le fichier dans `models/dl_best.pt`.
 
+Générateur (`generator.pt`, v1 GAN conditionnel) : https://github.com/Abbasrx77/Advanced-DL-Project/releases/download/v1-generative/generator.pt . Placer le fichier dans `models/generator.pt`.
+
 ## Lancer l'application
 
 ```bash

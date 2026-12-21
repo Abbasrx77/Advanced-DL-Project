@@ -18,6 +18,11 @@ Outputs:
   mean confidence and confusion matrix, for generated and real images.
 - ``reports/figures/generative_samples.png``: a grid of generated images, one row per class.
 - ``reports/figures/generative_confusion_<classifier>.png``: confusion matrices.
+- ``reports/figures/generative_correct_vs_plausible.png``: correctly classified but
+  unrealistic images, and misclassified ones, next to real images.
+
+The metrics file also stores the prompt and seed of each class (to regenerate every series)
+and the intra-class diversity of generated and real images.
 """
 
 from __future__ import annotations
@@ -40,11 +45,26 @@ from src.config import load_config, resolve_path
 from src.data.classes import CLASS_TO_IDX, CLASSES, NUM_CLASSES
 from src.data.download import find_dataset_root
 from src.data.splits import load_splits
-from src.data.transforms import load_rgb
+from src.data.transforms import get_eval_transform, load_rgb
 from src.generative.generate import ConditionalGenerator, default_checkpoint
 from src.interfaces import Classifier, Generator
 
 EVAL_DEFAULTS: dict[str, Any] = {"n_per_class": 200, "seed": 0}
+
+# One French request per class: the evaluation goes through the whole text -> class -> image
+# chain, as in the app. Each prompt is checked to map to its class (see test_generative.py).
+EVAL_PROMPTS: dict[str, str] = {
+    "AnnualCrop": "une image satellite de cultures annuelles",
+    "Forest": "une image satellite de forêt",
+    "HerbaceousVegetation": "une image satellite de végétation herbacée",
+    "Highway": "une image satellite d'autoroute",
+    "Industrial": "une image satellite de zone industrielle",
+    "Pasture": "une image satellite de pâturage",
+    "PermanentCrop": "une image satellite de vergers",
+    "Residential": "une image satellite de quartier résidentiel",
+    "River": "une image satellite de rivière",
+    "SeaLake": "une image satellite de lac",
+}
 
 
 def score_images(
@@ -60,10 +80,12 @@ def score_images(
     Returns:
         ``accuracy`` (share predicted as the intended class), ``per_class`` accuracy,
         ``mean_confidence`` (probability given to the intended class) and
-        ``confusion_matrix`` (rows = intended class, columns = predicted class).
+        ``confusion_matrix`` (rows = intended class, columns = predicted class), and
+        ``predictions``: the predicted label of every image, in input order, per class.
     """
     confusion = np.zeros((NUM_CLASSES, NUM_CLASSES), dtype=int)
     confidences: list[float] = []
+    predictions: dict[str, list[str]] = {label: [] for label in images_by_class}
     total = sum(len(v) for v in images_by_class.values())
     with tqdm(total=total, desc=desc) as bar:
         for label, images in images_by_class.items():
@@ -71,12 +93,11 @@ def score_images(
                 pred = classifier.predict(image)
                 confusion[CLASS_TO_IDX[label], CLASS_TO_IDX[pred.label]] += 1
                 confidences.append(pred.probs[label])
+                predictions[label].append(pred.label)
                 bar.update()
     counts = confusion.sum(axis=1)
     per_class = {
-        name: float(confusion[i, i] / counts[i])
-        for i, name in enumerate(CLASSES)
-        if counts[i] > 0
+        name: float(confusion[i, i] / counts[i]) for i, name in enumerate(CLASSES) if counts[i] > 0
     }
     return {
         "n_images": int(confusion.sum()),
@@ -84,14 +105,54 @@ def score_images(
         "per_class": per_class,
         "mean_confidence": float(np.mean(confidences)),
         "confusion_matrix": confusion.tolist(),
+        "predictions": predictions,
+    }
+
+
+def generation_plan(seed: int) -> dict[str, dict[str, Any]]:
+    """Prompt and seed used for each class (seed ``seed + class index``, so classes differ).
+
+    Saved in the metrics file: ``generator.generate_from_text(prompt, n, seed)`` regenerates
+    exactly the evaluated images of a class.
+    """
+    return {
+        name: {"prompt": EVAL_PROMPTS[name], "seed": seed + i} for i, name in enumerate(CLASSES)
     }
 
 
 def generate_by_class(generator: Generator, n: int, seed: int) -> dict[str, list[Image.Image]]:
-    """Generate ``n`` images per class (seed ``seed + class index``, so classes differ)."""
-    return {
-        name: generator.generate(name, n, seed + i).images for i, name in enumerate(CLASSES)
-    }
+    """Generate ``n`` images per class from the text prompts of :func:`generation_plan`.
+
+    Generators without text support (only the ``Generator`` protocol) get the class name.
+    """
+    images: dict[str, list[Image.Image]] = {}
+    for name, plan in generation_plan(seed).items():
+        if hasattr(generator, "generate_from_text"):
+            result = generator.generate_from_text(plan["prompt"], n, plan["seed"])
+        else:
+            result = generator.generate(name, n, plan["seed"])
+        if result.label != name:
+            raise ValueError(f"Prompt {plan['prompt']!r} gave {result.label}, expected {name}")
+        images[name] = result.images
+    return images
+
+
+def diversity(images_by_class: dict[str, list[Image.Image]]) -> dict[str, Any]:
+    """Intra-class diversity: pixel standard deviation across the images of a class.
+
+    Images are converted with the project preprocessing (values in ``[-1, 1]``). For each
+    class, the standard deviation of every pixel across the images is averaged over pixels. A
+    generator that ignores its noise (mode collapse) scores close to 0.
+
+    Returns:
+        ``mean`` over classes and ``per_class`` values.
+    """
+    transform = get_eval_transform(64)
+    per_class = {}
+    for name, images in images_by_class.items():
+        batch = np.stack([transform(image).numpy() for image in images])
+        per_class[name] = float(batch.std(axis=0).mean())
+    return {"mean": float(np.mean(list(per_class.values()))), "per_class": per_class}
 
 
 def evaluate_generator(
@@ -184,6 +245,68 @@ def save_samples_figure(generator: Generator, path: Path, per_row: int = 8, seed
     plt.close(fig)
 
 
+def save_correct_vs_plausible_figure(
+    generated: dict[str, list[Image.Image]],
+    real: dict[str, list[Image.Image]],
+    predictions: dict[str, list[str]],
+    path: Path,
+    per_row: int = 6,
+) -> None:
+    """Show that "classified in the right class" and "looks real" are two different things.
+
+    Row 1: generated images **correctly** classified that have the least texture (most uniform)
+    among Forest and SeaLake. Row 2: real validation images of the same classes, for comparison.
+    Row 3: **misclassified** generated images of the failing classes (requested -> predicted).
+    Row 4: real images of the classes they were confused with.
+    """
+
+    def texture(image: Image.Image) -> float:
+        return float(np.asarray(image.convert("L"), dtype=float).std())
+
+    plain = []
+    for name in ("Forest", "SeaLake"):
+        ok = [img for img, p in zip(generated[name], predictions[name], strict=True) if p == name]
+        plain += [(name, name, img) for img in sorted(ok, key=texture)[: per_row // 2]]
+    wrong = []
+    for name in ("Highway", "River", "Industrial", "PermanentCrop", "AnnualCrop", "Pasture"):
+        bad = [
+            (name, p, img)
+            for img, p in zip(generated[name], predictions[name], strict=True)
+            if p != name
+        ]
+        wrong += bad[:1]
+    wrong = wrong[:per_row]
+    real_same = [(n, n, real[n][k]) for n in ("Forest", "SeaLake") for k in range(per_row // 2)]
+    real_confused = [(p, p, real[p][k]) for k, (_, p, _) in enumerate(wrong)]
+
+    rows = [
+        ("Générées, bien classées\nmais presque unies", plain),
+        ("Vraies images\n(mêmes classes)", real_same),
+        ("Générées, mal classées\n(demandé → prédit)", wrong),
+        ("Vraies images de la\nclasse prédite", real_confused),
+    ]
+    fig, axes = plt.subplots(len(rows), per_row, figsize=(per_row * 1.6, len(rows) * 1.9))
+    for r, (title, items) in enumerate(rows):
+        for c in range(per_row):
+            ax = axes[r, c]
+            ax.set_xticks([])
+            ax.set_yticks([])
+            if c < len(items):
+                asked, predicted, image = items[c]
+                ax.imshow(image)
+                caption = asked if asked == predicted else f"{asked}\n→ {predicted}"
+                ax.set_title(caption, fontsize=7)
+            else:
+                ax.axis("off")
+            if c == 0:
+                ax.set_ylabel(title, fontsize=8)
+    fig.suptitle("Bien classée n'est pas synonyme de réaliste (classifieur ResNet18)", fontsize=10)
+    fig.tight_layout()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, dpi=130)
+    plt.close(fig)
+
+
 def save_confusion_figure(confusion: list[list[int]], title: str, path: Path) -> None:
     """Row-normalised confusion matrix (rows = requested class, columns = predicted class)."""
     matrix = np.array(confusion, dtype=float)
@@ -198,8 +321,9 @@ def save_confusion_figure(confusion: list[list[int]], title: str, path: Path) ->
         for j in range(NUM_CLASSES):
             if matrix[i, j] >= 0.01:
                 color = "white" if matrix[i, j] > 0.5 else "black"
-                ax.text(j, i, f"{matrix[i, j]:.2f}", ha="center", va="center", fontsize=7,
-                        color=color)
+                ax.text(
+                    j, i, f"{matrix[i, j]:.2f}", ha="center", va="center", fontsize=7, color=color
+                )
     fig.colorbar(im, ax=ax, fraction=0.046)
     ax.set_title(title, fontsize=10)
     fig.tight_layout()
@@ -237,11 +361,24 @@ def main() -> None:
         "n_per_class": n,
         "seed": seed,
         "classes": list(CLASSES),
+        # prompt and seed of each class: generate_from_text(prompt, n_per_class, seed)
+        # regenerates exactly the evaluated images
+        "generation": generation_plan(seed),
+        "diversity": {"generated": diversity(generated), "real_val": diversity(real)},
         "classifiers": {},
     }
     for name, classifier in classifiers.items():
         gen_scores = score_images(classifier, generated, desc=f"{name} / generated")
         real_scores = score_images(classifier, real, desc=f"{name} / real val")
+        if name == "dl" or len(classifiers) == 1:
+            save_correct_vs_plausible_figure(
+                generated,
+                real,
+                gen_scores["predictions"],
+                figures / "generative_correct_vs_plausible.png",
+            )
+        gen_scores.pop("predictions")  # per-image labels: too long for the summary file
+        real_scores.pop("predictions")
         report["classifiers"][name] = {"generated": gen_scores, "real_val": real_scores}
         save_confusion_figure(
             gen_scores["confusion_matrix"],

@@ -10,14 +10,19 @@ from PIL import Image
 
 from src.config import load_config
 from src.data.classes import CLASSES, NUM_CLASSES
-from src.generative.evaluate import evaluate_generator, score_images
+from src.generative.evaluate import (
+    EVAL_PROMPTS,
+    diversity,
+    evaluate_generator,
+    generation_plan,
+    score_images,
+)
 from src.generative.generate import ConditionalGenerator, parse_label
 from src.generative.model import build_discriminator, build_generative_model
 from src.generative.train import augment, train_gan
 from src.interfaces import GenerationResult, Generator, Prediction
 
-TINY = {"generative": {"z_dim": 16, "g_channels": 4, "d_channels": 4, "epochs": 1,
-                       "batch_size": 8}}
+TINY = {"generative": {"z_dim": 16, "g_channels": 4, "d_channels": 4, "epochs": 1, "batch_size": 8}}
 
 
 def tiny_config() -> dict:
@@ -132,3 +137,21 @@ def test_score_images_counts_errors() -> None:
     scores = score_images(OracleClassifier(), {"Forest": images})
     assert scores["accuracy"] == 0.5
     assert scores["confusion_matrix"][CLASSES.index("Forest")][CLASSES.index("River")] == 1
+
+
+def test_eval_prompts_map_to_their_class() -> None:
+    assert set(EVAL_PROMPTS) == set(CLASSES)
+    for name, prompt in EVAL_PROMPTS.items():
+        assert parse_label(prompt) == name
+
+
+def test_generation_plan_records_prompt_and_seed() -> None:
+    plan = generation_plan(seed=5)
+    assert plan["Forest"] == {"prompt": EVAL_PROMPTS["Forest"], "seed": 5 + CLASSES.index("Forest")}
+
+
+def test_diversity_is_zero_for_identical_images() -> None:
+    same = TaggingGenerator().generate("Forest", 4, 0).images
+    noisy = [Image.effect_noise((64, 64), 60).convert("RGB") for _ in range(4)]
+    assert diversity({"Forest": same})["mean"] == 0.0
+    assert diversity({"Forest": noisy})["mean"] > 0.1

@@ -243,9 +243,7 @@ def train_gan(
     if log_path is not None and start_epoch == 0:
         log_path.parent.mkdir(parents=True, exist_ok=True)
         with log_path.open("w", newline="") as f:
-            csv.writer(f).writerow(
-                ["epoch", "d_loss", "g_loss", "d_real", "d_fake", "seconds"]
-            )
+            csv.writer(f).writerow(["epoch", "d_loss", "g_loss", "d_real", "d_fake", "seconds"])
 
     for epoch in range(start_epoch, params["epochs"]):
         gen.train()

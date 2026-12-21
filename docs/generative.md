@@ -148,8 +148,9 @@ traduite en classe par `parse_label` :
 - si aucune classe n'est reconnue, une erreur explicite liste les classes possibles.
 
 Pour 10 classes, une table de mots-clés est fiable, transparente et ne demande aucun modèle
-supplémentaire. Dans l'application, le LLM de l'orchestrateur peut aussi passer directement le
-nom de classe à l'outil `src/tools/generate_tool.py`, qui accepte les deux.
+supplémentaire. Dans l'application, l'outil de génération (branche de l'app) peut appeler
+`ConditionalGenerator.generate` avec un nom de classe ou `generate_from_text` avec la phrase
+de l'utilisateur.
 
 ```bash
 python -m src.generative.generate "une zone industrielle" --n 8 --seed 0
@@ -169,7 +170,9 @@ result.images  # 4 images PIL RGB 64×64 ; même graine = mêmes images
 
 Protocole :
 
-1. Pour chaque classe, générer 200 images (graine fixée, donc reproductible).
+1. Pour chaque classe, générer 200 images à partir d'une phrase en français (« une image
+   satellite de rivière »…), qui passe par `parse_label` comme dans l'app. La graine est fixée
+   par classe, donc les images sont reproductibles.
 2. Donner chaque image au SVM (`models/baseline.joblib`) et au ResNet18 (`models/dl_best.pt`).
 3. Mesurer le **% d'images classées dans la classe demandée**, globalement et par classe, avec
    la matrice de confusion (ligne = classe demandée, colonne = classe prédite).
@@ -182,7 +185,8 @@ python -m src.generative.evaluate
 ```
 
 Sorties : `reports/metrics/generative_eval.json`, `reports/figures/generative_samples.png`,
-`reports/figures/generative_confusion_<classifieur>.png`.
+`reports/figures/generative_confusion_<classifieur>.png`,
+`reports/figures/generative_correct_vs_plausible.png`.
 
 ## 8. Résultats
 
@@ -223,16 +227,18 @@ Matrices de confusion : `reports/figures/generative_confusion_baseline.png` et
 
 ### Diversité : avant et après la correction de l'effondrement de modes
 
-Écart-type des pixels entre 64 images d'une même classe, moyenné sur les 10 classes :
+Écart-type de chaque pixel entre les 200 images d'une même classe, moyenné sur les pixels puis
+sur les 10 classes (fonction `diversity` de `evaluate.py`, valeurs écrites dans
+`generative_eval.json`) :
 
 | | Diversité | % bien classé (SVM / ResNet18) |
 |--|-----------|--------------------------------|
-| 1er essai (effondré, époque 15) | 0,026 | 35,0 % / 34,4 % |
-| Modèle final (époque 30) | 0,182 | 54,0 % / 51,5 % |
-| Vraies images de validation | 0,238 | 89,6 % / 97,2 % |
+| 1er essai (effondré, époque 15) | 0,028 | 35,0 % / 34,4 % |
+| Modèle final (époque 30) | 0,173 | 54,0 % / 51,5 % |
+| Vraies images de validation | 0,232 | 89,6 % / 97,2 % |
 
 La comparaison n'est pas parfaitement équitable (15 contre 30 époques), mais la diversité est
-passée de presque rien à 76 % de celle des vraies images.
+passée de presque rien à 75 % de celle des vraies images.
 
 ## 9. Analyse
 
@@ -240,6 +246,30 @@ passée de presque rien à 76 % de celle des vraies images.
 générées : Forest, SeaLake, Residential et HerbaceousVegetation sont reconnues à 97-100 % par
 le ResNet18, autant que les vraies images. Le conditionnement par classe fonctionne donc : on
 demande une forêt, on obtient une forêt.
+
+**Mais « bien classée » ne veut pas dire « réaliste ».** La métrique demandée par le sujet
+mesure si le classifieur retrouve la classe demandée, pas si l'image ressemble à une vraie
+photo satellite. Les deux divergent dans les deux sens :
+
+![Bien classée ou réaliste](../reports/figures/generative_correct_vs_plausible.png)
+
+- *Bien classées mais peu réalistes* (1re ligne de la figure) : beaucoup de forêts et de lacs
+  générés sont des aplats presque unis, vert sombre ou bleu nuit, sans relief ni rivage. Le
+  ResNet18 les reconnaît pourtant à 100 %, car la couleur moyenne lui suffit pour ces deux
+  classes. Les vraies forêts (2e ligne) ont du relief, des ombres et des lisières, et les vrais
+  lacs montrent souvent une côte. Pour Forest et SeaLake, les 100 % surestiment donc la qualité.
+- *Mal classées mais plausibles* (3e ligne) : plusieurs échecs ressemblent à de vrais paysages,
+  simplement pas à la classe demandée. Le « Highway » ressemble à une végétation herbacée avec
+  une ébauche de croisement, le « PermanentCrop » à un terrain ocre de garrigue, le « Pasture »
+  à une lisière de forêt : un humain hésiterait aussi. D'autres échecs ne sont pas plausibles :
+  la « River » bleue unie et l'« AnnualCrop » gris uni ne ressemblent à rien de précis, et
+  l'« Industrial » a la bonne texture mais aucun bâtiment lisible, à côté d'une vraie zone
+  résidentielle (4e ligne) bien plus structurée.
+
+Le taux de bonne classification mesure donc la **fidélité à la classe**, pas le **réalisme**.
+Pour mesurer le réalisme, il faudrait une métrique comme la FID (distance entre les
+statistiques des vraies et des fausses images dans un réseau pré-entraîné), ou une évaluation
+à l'œil sur un échantillon, comme ici.
 
 **Ce qui ne marche pas.** Les classes définies par une **structure géométrique** échouent :
 
@@ -283,11 +313,20 @@ Par ordre de rapport gain/effort :
 
 ## 11. Reproduire
 
+Poids du générateur final : Release
+[`v1-generative`](https://github.com/Abbasrx77/Advanced-DL-Project/releases/tag/v1-generative)
+(`generator.pt`, 5,9 Mo), à placer dans `models/generator.pt`.
+
+L'évaluation passe par la chaîne complète texte → classe → image : chaque classe est générée à
+partir d'une phrase en français (« une image satellite de rivière »…). Le prompt et la graine de
+chaque classe sont écrits dans `generative_eval.json` (clé `generation`), donc
+`generate_from_text(prompt, 200, graine)` régénère exactement les images évaluées.
+
 ```bash
 python -m src.data.download
 python -m src.generative.train          # environ 2 h 30 sur CPU ; --resume après interruption
 python -m src.baseline.train            # si models/baseline.joblib manque
-python -m src.generative.evaluate       # utilise aussi models/dl_best.pt et src/dl (branche feature/dl)
+python -m src.generative.evaluate       # utilise models/baseline.joblib et models/dl_best.pt
 python -m src.generative.generate "une forêt" --n 8
 pytest tests/test_generative.py
 ```
