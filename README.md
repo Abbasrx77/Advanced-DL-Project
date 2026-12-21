@@ -130,6 +130,8 @@ La graine et les hyperparamètres sont lus dans `configs/default.yaml`.
 
 Les poids ne sont pas versionnés dans Git. Lien de téléchargement (`dl_best.pt`, v1 ResNet18) : https://github.com/Abbasrx77/Advanced-DL-Project/releases/download/v1-dl/dl_best.pt . Placer le fichier dans `models/dl_best.pt`.
 
+Baseline (`baseline.joblib`, SVM) : https://github.com/Abbasrx77/Advanced-DL-Project/releases/download/v1-baseline/baseline.joblib . Placer le fichier dans `models/baseline.joblib`.
+
 ## Lancer l'application
 
 ```bash
