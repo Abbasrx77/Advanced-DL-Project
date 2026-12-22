@@ -97,8 +97,12 @@ La graine et les hyperparamètres sont lus dans `configs/default.yaml`.
 | Évaluer la baseline sur la validation | `python -m src.baseline.evaluate --split val` |
 | Évaluation **finale** de la baseline sur le test (une seule fois) | `python -m src.baseline.evaluate --split test --final` |
 | Entraîner et évaluer le classifieur DL | `python -m src.dl.train` et `python -m src.dl.evaluate --split val` |
-| Entraîner et évaluer le modèle génératif | _à compléter_ |
+| Entraîner le modèle génératif (GAN conditionnel, `--resume` après interruption) | `python -m src.generative.train` |
+| Évaluer les images générées avec les classifieurs (SVM + ResNet18) | `python -m src.generative.evaluate` |
+| Générer des images à partir d'un texte | `python -m src.generative.generate "une forêt" --n 8` |
 | Construire la base vectorielle et évaluer le RAG | _à compléter_ |
+
+Détails, choix et résultats du modèle génératif : [`docs/generative.md`](docs/generative.md).
 
 ### Données, splits et prétraitement
 
@@ -131,6 +135,8 @@ La graine et les hyperparamètres sont lus dans `configs/default.yaml`.
 Les poids ne sont pas versionnés dans Git. Lien de téléchargement (`dl_best.pt`, v1 ResNet18) : https://github.com/Abbasrx77/Advanced-DL-Project/releases/download/v1-dl/dl_best.pt . Placer le fichier dans `models/dl_best.pt`.
 
 Baseline (`baseline.joblib`, SVM) : https://github.com/Abbasrx77/Advanced-DL-Project/releases/download/v1-baseline/baseline.joblib . Placer le fichier dans `models/baseline.joblib`.
+
+Générateur (`generator.pt`, v1 GAN conditionnel) : https://github.com/Abbasrx77/Advanced-DL-Project/releases/download/v1-generative/generator.pt . Placer le fichier dans `models/generator.pt`.
 
 ## Lancer l'application
 
