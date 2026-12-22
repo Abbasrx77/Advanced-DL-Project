@@ -1,0 +1,653 @@
+{
+  "checkpoint": "generator.pt",
+  "n_per_class": 200,
+  "seed": 0,
+  "classes": [
+    "AnnualCrop",
+    "Forest",
+    "HerbaceousVegetation",
+    "Highway",
+    "Industrial",
+    "Pasture",
+    "PermanentCrop",
+    "Residential",
+    "River",
+    "SeaLake"
+  ],
+  "generation": {
+    "AnnualCrop": {
+      "prompt": "une image satellite de cultures annuelles",
+      "seed": 0
+    },
+    "Forest": {
+      "prompt": "une image satellite de for\u00eat",
+      "seed": 1
+    },
+    "HerbaceousVegetation": {
+      "prompt": "une image satellite de v\u00e9g\u00e9tation herbac\u00e9e",
+      "seed": 2
+    },
+    "Highway": {
+      "prompt": "une image satellite d'autoroute",
+      "seed": 3
+    },
+    "Industrial": {
+      "prompt": "une image satellite de zone industrielle",
+      "seed": 4
+    },
+    "Pasture": {
+      "prompt": "une image satellite de p\u00e2turage",
+      "seed": 5
+    },
+    "PermanentCrop": {
+      "prompt": "une image satellite de vergers",
+      "seed": 6
+    },
+    "Residential": {
+      "prompt": "une image satellite de quartier r\u00e9sidentiel",
+      "seed": 7
+    },
+    "River": {
+      "prompt": "une image satellite de rivi\u00e8re",
+      "seed": 8
+    },
+    "SeaLake": {
+      "prompt": "une image satellite de lac",
+      "seed": 9
+    }
+  },
+  "diversity": {
+    "generated": {
+      "mean": 0.17284655347466468,
+      "per_class": {
+        "AnnualCrop": 0.28404590487480164,
+        "Forest": 0.03238001465797424,
+        "HerbaceousVegetation": 0.2131640911102295,
+        "Highway": 0.14220476150512695,
+        "Industrial": 0.22717559337615967,
+        "Pasture": 0.10800135135650635,
+        "PermanentCrop": 0.24875187873840332,
+        "Residential": 0.1866464465856552,
+        "River": 0.09864715486764908,
+        "SeaLake": 0.18744833767414093
+      }
+    },
+    "real_val": {
+      "mean": 0.23158717304468154,
+      "per_class": {
+        "AnnualCrop": 0.3033617436885834,
+        "Forest": 0.067812979221344,
+        "HerbaceousVegetation": 0.2357422262430191,
+        "Highway": 0.27518847584724426,
+        "Industrial": 0.3706876337528229,
+        "Pasture": 0.13659720122814178,
+        "PermanentCrop": 0.280301958322525,
+        "Residential": 0.25821825861930847,
+        "River": 0.20520369708538055,
+        "SeaLake": 0.18275755643844604
+      }
+    }
+  },
+  "classifiers": {
+    "baseline": {
+      "generated": {
+        "n_images": 2000,
+        "accuracy": 0.5405,
+        "per_class": {
+          "AnnualCrop": 0.475,
+          "Forest": 0.975,
+          "HerbaceousVegetation": 0.875,
+          "Highway": 0.0,
+          "Industrial": 0.05,
+          "Pasture": 0.635,
+          "PermanentCrop": 0.425,
+          "Residential": 0.995,
+          "River": 0.0,
+          "SeaLake": 0.975
+        },
+        "mean_confidence": 0.50878128232212,
+        "confusion_matrix": [
+          [
+            95,
+            0,
+            33,
+            0,
+            0,
+            20,
+            16,
+            0,
+            3,
+            33
+          ],
+          [
+            0,
+            195,
+            0,
+            0,
+            0,
+            5,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            175,
+            5,
+            0,
+            0,
+            5,
+            10,
+            3,
+            0
+          ],
+          [
+            0,
+            0,
+            195,
+            0,
+            0,
+            4,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            10,
+            0,
+            0,
+            188,
+            0,
+            0
+          ],
+          [
+            0,
+            26,
+            24,
+            0,
+            0,
+            127,
+            0,
+            16,
+            0,
+            7
+          ],
+          [
+            0,
+            0,
+            111,
+            0,
+            0,
+            1,
+            85,
+            3,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            199,
+            1,
+            0
+          ],
+          [
+            0,
+            5,
+            97,
+            0,
+            0,
+            84,
+            4,
+            0,
+            0,
+            10
+          ],
+          [
+            5,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            195
+          ]
+        ]
+      },
+      "real_val": {
+        "n_images": 2000,
+        "accuracy": 0.8965,
+        "per_class": {
+          "AnnualCrop": 0.885,
+          "Forest": 0.98,
+          "HerbaceousVegetation": 0.845,
+          "Highway": 0.805,
+          "Industrial": 0.93,
+          "Pasture": 0.895,
+          "PermanentCrop": 0.815,
+          "Residential": 0.975,
+          "River": 0.845,
+          "SeaLake": 0.99
+        },
+        "mean_confidence": 0.7776265836953412,
+        "confusion_matrix": [
+          [
+            177,
+            0,
+            0,
+            3,
+            0,
+            0,
+            7,
+            0,
+            11,
+            2
+          ],
+          [
+            0,
+            196,
+            2,
+            0,
+            0,
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            3,
+            169,
+            5,
+            1,
+            3,
+            9,
+            6,
+            2,
+            0
+          ],
+          [
+            5,
+            0,
+            3,
+            161,
+            2,
+            2,
+            7,
+            0,
+            20,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            4,
+            186,
+            0,
+            6,
+            4,
+            0,
+            0
+          ],
+          [
+            1,
+            2,
+            10,
+            1,
+            0,
+            179,
+            5,
+            0,
+            2,
+            0
+          ],
+          [
+            7,
+            0,
+            12,
+            11,
+            4,
+            0,
+            163,
+            0,
+            3,
+            0
+          ],
+          [
+            0,
+            0,
+            3,
+            1,
+            1,
+            0,
+            0,
+            195,
+            0,
+            0
+          ],
+          [
+            9,
+            0,
+            0,
+            17,
+            0,
+            3,
+            2,
+            0,
+            169,
+            0
+          ],
+          [
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            198
+          ]
+        ]
+      }
+    },
+    "dl": {
+      "generated": {
+        "n_images": 2000,
+        "accuracy": 0.5155,
+        "per_class": {
+          "AnnualCrop": 0.485,
+          "Forest": 1.0,
+          "HerbaceousVegetation": 0.97,
+          "Highway": 0.005,
+          "Industrial": 0.08,
+          "Pasture": 0.605,
+          "PermanentCrop": 0.015,
+          "Residential": 0.995,
+          "River": 0.0,
+          "SeaLake": 1.0
+        },
+        "mean_confidence": 0.5207013698529748,
+        "confusion_matrix": [
+          [
+            97,
+            0,
+            42,
+            0,
+            0,
+            2,
+            0,
+            0,
+            2,
+            57
+          ],
+          [
+            0,
+            200,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            194,
+            0,
+            0,
+            1,
+            0,
+            3,
+            0,
+            2
+          ],
+          [
+            0,
+            0,
+            76,
+            1,
+            0,
+            35,
+            14,
+            72,
+            0,
+            2
+          ],
+          [
+            0,
+            0,
+            41,
+            0,
+            16,
+            0,
+            0,
+            143,
+            0,
+            0
+          ],
+          [
+            0,
+            29,
+            35,
+            0,
+            0,
+            121,
+            0,
+            0,
+            0,
+            15
+          ],
+          [
+            0,
+            0,
+            186,
+            0,
+            0,
+            10,
+            3,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            199,
+            0,
+            0
+          ],
+          [
+            0,
+            16,
+            39,
+            0,
+            0,
+            129,
+            0,
+            0,
+            0,
+            16
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            200
+          ]
+        ]
+      },
+      "real_val": {
+        "n_images": 2000,
+        "accuracy": 0.9715,
+        "per_class": {
+          "AnnualCrop": 0.97,
+          "Forest": 1.0,
+          "HerbaceousVegetation": 0.965,
+          "Highway": 0.96,
+          "Industrial": 0.97,
+          "Pasture": 0.945,
+          "PermanentCrop": 0.95,
+          "Residential": 0.995,
+          "River": 0.975,
+          "SeaLake": 0.985
+        },
+        "mean_confidence": 0.9562995688545707,
+        "confusion_matrix": [
+          [
+            194,
+            0,
+            0,
+            0,
+            0,
+            0,
+            5,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            200,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            4,
+            193,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            1,
+            192,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            194,
+            0,
+            1,
+            4,
+            0,
+            0
+          ],
+          [
+            4,
+            0,
+            5,
+            0,
+            0,
+            189,
+            1,
+            0,
+            0,
+            1
+          ],
+          [
+            3,
+            0,
+            6,
+            1,
+            0,
+            0,
+            190,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            199,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            1,
+            3,
+            0,
+            0,
+            0,
+            0,
+            195,
+            0
+          ],
+          [
+            1,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            197
+          ]
+        ]
+      }
+    }
+  }
+}
