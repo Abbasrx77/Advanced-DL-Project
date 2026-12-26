@@ -33,6 +33,7 @@ baseline:
     hog_orientations: 9
     hog_pixels_per_cell: 16   # 64 / 16 = grille 4x4 de cellules
     hog_cells_per_block: 2
+  checkpoint_name: baseline.joblib
   selection_metric: f1_macro  # critère de choix du modèle, calculé sur la VALIDATION
   search:                     # grilles de recherche (toutes évaluées sur la validation)
     svm:
