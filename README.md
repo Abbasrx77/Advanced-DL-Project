@@ -151,4 +151,10 @@ python -m src.app.app
   Licence : MIT (dépôt officiel https://github.com/phelber/EuroSAT) ; images issues de
   Sentinel-2 (programme Copernicus, accès libre).
 - **Base de connaissances** : voir `knowledge_base/sources.md`.
-- **Modèles pré-entraînés et LLM** : `torchvision` `ResNet18` (`ResNet18_Weights.DEFAULT`, poids pré-entraînés ImageNet, licence Apache-2.0) ; LLM et embeddings : _à compléter_.
+- **Modèles pré-entraînés** : `torchvision` `ResNet18` (`ResNet18_Weights.DEFAULT`, poids pré-entraînés ImageNet, licence Apache-2.0).
+- **Modèles du RAG** (téléchargés par Ollama, non redistribués dans ce dépôt) :
+  - `bge-m3` (embeddings) : licence MIT (https://huggingface.co/BAAI/bge-m3).
+  - `qwen2.5:3b` (LLM candidat) : Qwen Research License, usage **non commercial** uniquement
+    (https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/blob/main/LICENSE).
+  - `llama3.2:3b` (LLM candidat) : Llama 3.2 Community License
+    (https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/LICENSE).

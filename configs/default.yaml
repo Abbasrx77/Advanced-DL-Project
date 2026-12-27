@@ -74,6 +74,7 @@ generative:
     seed: 0
 
 rag:
-  llm_model: "<à choisir>"
-  embedding_model: "<à choisir>"
-  vector_store: "<à choisir>"  # chroma | faiss
+  # LLM tranché sur la grille d'évaluation : qwen2.5:3b avec top_k 3, ou llama3.2:3b avec top_k 5
+  llm_model: qwen2.5:3b
+  top_k: 3                    # nombre de passages donnés au LLM
+  embedding_model: bge-m3     # multilingue : questions en français, documents en anglais
