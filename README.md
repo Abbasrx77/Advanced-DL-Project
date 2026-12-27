@@ -100,7 +100,8 @@ La graine et les hyperparamètres sont lus dans `configs/default.yaml`.
 | Entraîner le modèle génératif (GAN conditionnel, `--resume` après interruption) | `python -m src.generative.train` |
 | Évaluer les images générées avec les classifieurs (SVM + ResNet18) | `python -m src.generative.evaluate` |
 | Générer des images à partir d'un texte | `python -m src.generative.generate "une forêt" --n 8` |
-| Construire la base vectorielle et évaluer le RAG | _à compléter_ |
+| Construire la base vectorielle du RAG (Ollama lancé, écrit `chroma_db/`) | `python -m src.rag.ingest` |
+| Évaluer le RAG | _à compléter_ |
 
 Détails, choix et résultats du modèle génératif : [`docs/generative.md`](docs/generative.md).
 
