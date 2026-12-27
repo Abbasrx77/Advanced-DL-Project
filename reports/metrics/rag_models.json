@@ -1,0 +1,859 @@
+{
+  "protocol": {
+    "machine": "Intel Core i7-12800H, 16 Go de RAM, sans GPU",
+    "chunks": 116,
+    "chunk_size": 1000,
+    "chunk_overlap": 150,
+    "embedding_questions": 20,
+    "llm_questions": 10,
+    "llm_options": {
+      "temperature": 0,
+      "num_ctx": 4096,
+      "num_predict": 300
+    }
+  },
+  "embeddings": {
+    "nomic-embed-text": {
+      "load_s": 0.28,
+      "corpus_s": 9.5,
+      "fr": {
+        "hit@1": 15,
+        "hit@3": 17,
+        "hit@5": 17,
+        "mrr": 0.806,
+        "ranks": [
+          22,
+          1,
+          13,
+          1,
+          3,
+          2,
+          6,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "query_ms_median": 21
+      },
+      "en": {
+        "hit@1": 18,
+        "hit@3": 20,
+        "hit@5": 20,
+        "mrr": 0.942,
+        "ranks": [
+          1,
+          1,
+          1,
+          1,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          3,
+          1,
+          1,
+          1
+        ],
+        "query_ms_median": 18
+      }
+    },
+    "bge-m3": {
+      "load_s": 1.31,
+      "corpus_s": 40.4,
+      "fr": {
+        "hit@1": 17,
+        "hit@3": 19,
+        "hit@5": 20,
+        "mrr": 0.904,
+        "ranks": [
+          3,
+          1,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          1,
+          1,
+          1
+        ],
+        "query_ms_median": 52
+      },
+      "en": {
+        "hit@1": 19,
+        "hit@3": 20,
+        "hit@5": 20,
+        "mrr": 0.975,
+        "ranks": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          1,
+          1,
+          1
+        ],
+        "query_ms_median": 42
+      }
+    }
+  },
+  "llm": {
+    "qwen2.5:3b": {
+      "first_call_3_passages": {
+        "question": "Quelle hauteur minimale les arbres doivent-ils avoir dans une forêt de feuillus ?",
+        "total_s": 7.0,
+        "load_s": 2.05,
+        "prompt_tokens": 561,
+        "prompt_tokens_per_s": 126.5,
+        "answer_tokens": 9,
+        "answer_tokens_per_s": 17.7,
+        "sources_given": [
+          "clc_312_coniferous_forest",
+          "clc_312_coniferous_forest",
+          "clc_311_broad_leaved_forest"
+        ],
+        "answer": "Preuves insuffisantes."
+      },
+      "3_passages": {
+        "median_s": 8.3,
+        "max_s": 16.58,
+        "runs": [
+          {
+            "question": "Quelle hauteur minimale les arbres doivent-ils avoir dans une forêt de feuillus ?",
+            "total_s": 4.93,
+            "load_s": 0.0,
+            "prompt_tokens": 564,
+            "prompt_tokens_per_s": 128.1,
+            "answer_tokens": 9,
+            "answer_tokens_per_s": 17.6,
+            "sources_given": [
+              "clc_312_coniferous_forest",
+              "clc_312_coniferous_forest",
+              "clc_311_broad_leaved_forest"
+            ],
+            "answer": "Preuves insuffisantes."
+          },
+          {
+            "question": "Les céréales et les légumes cultivés en rotation, c'est quelle classe ?",
+            "total_s": 15.66,
+            "load_s": 0.0,
+            "prompt_tokens": 851,
+            "prompt_tokens_per_s": 125.3,
+            "answer_tokens": 136,
+            "answer_tokens_per_s": 15.4,
+            "sources_given": [
+              "clc_211_arable_land",
+              "clc_231_pastures",
+              "clc_211_arable_land"
+            ],
+            "answer": "Les céréales et les légumes cultivés en rotation appartiennent à la classe [clc_211_arable_land], qui inclut les cultures comme les céréales, les légumineuses, les oléagineux, les légumes, les plantes à asperges et chicorée, les arbustes semi-permanents comme les fraises, les plantes industrielles comme les textile, les oléagineuses, le tabac, les plantes aromatiques et médicinales, le sucre de canne, les fleurs en rotation et les fleurs industrielles comme lavandière."
+          },
+          {
+            "question": "Les prairies alpines au-dessus de la limite des arbres sont-elles naturelles ?",
+            "total_s": 16.58,
+            "load_s": 0.0,
+            "prompt_tokens": 768,
+            "prompt_tokens_per_s": 117.6,
+            "answer_tokens": 155,
+            "answer_tokens_per_s": 15.5,
+            "sources_given": [
+              "clc_321_natural_grassland",
+              "clc_321_natural_grassland",
+              "clc_321_natural_grassland"
+            ],
+            "answer": "Les prairies alpines au-dessus de la limite des arbres sont-elles naturelles ? [clc_321_natural_grassland] Ces prairies sont décrites comme des formations végétales herbacées (maximum de hauteur de 150 cm, avec des espèces graminées prédominantes) qui couvrent au moins 50% de la surface. Elles sont qualifiées de naturelles car elles sont développées sous une interférence minimale humaine (pas taillées, drainées, irriguées, semées, fertilisées ou stimulées par des produits chimiques, ce qui pourrait influencer la production de biomasse)."
+          },
+          {
+            "question": "Quelle largeur minimale une autoroute doit-elle avoir pour être cartographiée ?",
+            "total_s": 7.76,
+            "load_s": 0.0,
+            "prompt_tokens": 684,
+            "prompt_tokens_per_s": 130.2,
+            "answer_tokens": 40,
+            "answer_tokens_per_s": 16.1,
+            "sources_given": [
+              "clc_122_road_rail_networks",
+              "clc_122_road_rail_networks",
+              "sentinel2_wikipedia"
+            ],
+            "answer": "Une autoroute doit avoir une largeur minimale de 100 m pour être cartographiée selon les spécifications [clc_122_road_rail_networks]."
+          },
+          {
+            "question": "Un grand centre commercial fait-il partie des zones industrielles ?",
+            "total_s": 10.56,
+            "load_s": 0.0,
+            "prompt_tokens": 729,
+            "prompt_tokens_per_s": 129.3,
+            "answer_tokens": 77,
+            "answer_tokens_per_s": 15.7,
+            "sources_given": [
+              "clc_121_industrial_commercial_units",
+              "clc_121_industrial_commercial_units",
+              "clc_121_industrial_commercial_units"
+            ],
+            "answer": "[clc_121_industrial_commercial_units] indique que les grands centres commerciaux (exposition sites, sites de foires, centres de grande taille) sont inclus dans la classe des zones industrielles et commerciales. Donc, un grand centre commercial fait partie des zones industrielles. [clc_121_industrial_commercial_units]"
+          },
+          {
+            "question": "Où commence la mer par rapport à la marée ?",
+            "total_s": 7.87,
+            "load_s": 0.0,
+            "prompt_tokens": 723,
+            "prompt_tokens_per_s": 128.3,
+            "answer_tokens": 32,
+            "answer_tokens_per_s": 14.5,
+            "sources_given": [
+              "clc_523_sea_ocean",
+              "clc_121_industrial_commercial_units",
+              "clc_511_water_courses"
+            ],
+            "answer": "La zone de la mer se termine à la limite la plus basse de la marée. [clc_523_sea_ocean]"
+          },
+          {
+            "question": "Tous les combien de jours le satellite repasse-t-il au même endroit ?",
+            "total_s": 7.99,
+            "load_s": 0.0,
+            "prompt_tokens": 817,
+            "prompt_tokens_per_s": 128.5,
+            "answer_tokens": 26,
+            "answer_tokens_per_s": 16.1,
+            "sources_given": [
+              "sentinel2_wikipedia",
+              "sentinel2_wikipedia",
+              "ndvi_wikipedia"
+            ],
+            "answer": "Le satellite Sentinel-2 repasse au même endroit tous les 10 jours. [sentinel2_wikipedia]"
+          },
+          {
+            "question": "Comment calcule-t-on l'indice de végétation à partir du rouge et du proche infrarouge ?",
+            "total_s": 15.6,
+            "load_s": 0.0,
+            "prompt_tokens": 706,
+            "prompt_tokens_per_s": 130.7,
+            "answer_tokens": 159,
+            "answer_tokens_per_s": 15.6,
+            "sources_given": [
+              "ndvi_wikipedia",
+              "ndvi_wikipedia",
+              "ndvi_wikipedia"
+            ],
+            "answer": "L'indice de végétation (NDVI) est calculé à partir du rouge et du proche infrarouge en utilisant la formule suivante [ndvi_wikipedia] :\n\nNDVI = (Red - NIR) / (Red + NIR)\n\nCette formule permet de normaliser les données spectrométriques en utilisant les bandes de rouge et de proche infrarouge. Les valeurs de réflexion spectrale sont ensuite utilisées pour calculer la différence entre les bandes de rouge et de proche infrarouge, puis cette différence est divisée par leur somme. Le résultat de cette division varie entre -1 et +1, ce qui facilite l'interprétation de l'indice."
+          },
+          {
+            "question": "Quel est le prix moyen d'un hectare de vigne en France ?",
+            "total_s": 5.53,
+            "load_s": 0.0,
+            "prompt_tokens": 657,
+            "prompt_tokens_per_s": 131.3,
+            "answer_tokens": 9,
+            "answer_tokens_per_s": 17.7,
+            "sources_given": [
+              "clc_221_vineyards",
+              "ndvi_wikipedia",
+              "clc_221_vineyards"
+            ],
+            "answer": "Preuves insuffisantes."
+          },
+          {
+            "question": "Quelle est la profondeur du lac Léman ?",
+            "total_s": 8.65,
+            "load_s": 0.0,
+            "prompt_tokens": 1038,
+            "prompt_tokens_per_s": 127.1,
+            "answer_tokens": 8,
+            "answer_tokens_per_s": 17.2,
+            "sources_given": [
+              "sentinel2_wikipedia",
+              "sentinel2_wikipedia",
+              "clc_122_road_rail_networks"
+            ],
+            "answer": "preuves insuffisantes"
+          }
+        ]
+      },
+      "5_passages": {
+        "median_s": 12.9,
+        "max_s": 22.32,
+        "runs": [
+          {
+            "question": "Quelle hauteur minimale les arbres doivent-ils avoir dans une forêt de feuillus ?",
+            "total_s": 7.75,
+            "load_s": 0.0,
+            "prompt_tokens": 919,
+            "prompt_tokens_per_s": 127.7,
+            "answer_tokens": 9,
+            "answer_tokens_per_s": 17.1,
+            "sources_given": [
+              "clc_312_coniferous_forest",
+              "clc_312_coniferous_forest",
+              "clc_311_broad_leaved_forest",
+              "clc_311_broad_leaved_forest",
+              "clc_311_broad_leaved_forest"
+            ],
+            "answer": "Preuves insuffisantes."
+          },
+          {
+            "question": "Les céréales et les légumes cultivés en rotation, c'est quelle classe ?",
+            "total_s": 18.76,
+            "load_s": 0.0,
+            "prompt_tokens": 1343,
+            "prompt_tokens_per_s": 122.3,
+            "answer_tokens": 114,
+            "answer_tokens_per_s": 14.7,
+            "sources_given": [
+              "clc_211_arable_land",
+              "clc_231_pastures",
+              "clc_211_arable_land",
+              "clc_211_arable_land",
+              "clc_211_arable_land"
+            ],
+            "answer": "Les céréales et les légumes cultivés en rotation sont inclus dans la classe [clc_211_arable_land] selon les informations fournies. [clc_211_arable_land] inclut les \"cultivated herbaceous plants and low growing shrubs like: - regular annual crops, such as cereals, root crops, leguminous crops, oil crops; - fodder crops, annual or multiannual grown as part of the crop rotation (alfalfa, sown grass for silage or hay production); - vegetables;\"."
+          },
+          {
+            "question": "Les prairies alpines au-dessus de la limite des arbres sont-elles naturelles ?",
+            "total_s": 14.74,
+            "load_s": 0.0,
+            "prompt_tokens": 1178,
+            "prompt_tokens_per_s": 124.7,
+            "answer_tokens": 79,
+            "answer_tokens_per_s": 15.0,
+            "sources_given": [
+              "clc_321_natural_grassland",
+              "clc_321_natural_grassland",
+              "clc_321_natural_grassland",
+              "clc_312_coniferous_forest",
+              "clc_321_natural_grassland"
+            ],
+            "answer": "Les prairies alpines au-dessus de la limite des arbres sont naturelles, car elles sont développées sous une influence minimale humaine, sans moudre, drainage, irrigation, sowing, fertilisation ou stimulation par des produits chimiques qui influeraient sur la production de biomasse. [clc_321_natural_grassland]"
+          },
+          {
+            "question": "Quelle largeur minimale une autoroute doit-elle avoir pour être cartographiée ?",
+            "total_s": 12.67,
+            "load_s": 0.0,
+            "prompt_tokens": 1099,
+            "prompt_tokens_per_s": 120.8,
+            "answer_tokens": 51,
+            "answer_tokens_per_s": 14.4,
+            "sources_given": [
+              "clc_122_road_rail_networks",
+              "clc_122_road_rail_networks",
+              "sentinel2_wikipedia",
+              "clc_112_discontinuous_urban_fabric",
+              "clc_511_water_courses"
+            ],
+            "answer": "Une autoroute doit avoir une largeur minimale de 100 m pour être cartographiée selon les définitions fournies pour le classement CORINE Land Cover [clc_122_road_rail_networks]."
+          },
+          {
+            "question": "Un grand centre commercial fait-il partie des zones industrielles ?",
+            "total_s": 12.66,
+            "load_s": 0.0,
+            "prompt_tokens": 1065,
+            "prompt_tokens_per_s": 124.4,
+            "answer_tokens": 62,
+            "answer_tokens_per_s": 15.2,
+            "sources_given": [
+              "clc_121_industrial_commercial_units",
+              "clc_121_industrial_commercial_units",
+              "clc_121_industrial_commercial_units",
+              "clc_121_industrial_commercial_units",
+              "clc_121_industrial_commercial_units"
+            ],
+            "answer": "[clc_121_industrial_commercial_units] Indique clairement que les grands centres commerciaux (mentionnés comme \"large shopping centres\") font partie de la classe 121 (Industrial or commercial units). Cette classification s'applique donc aux zones industrielles."
+          },
+          {
+            "question": "Où commence la mer par rapport à la marée ?",
+            "total_s": 11.28,
+            "load_s": 0.0,
+            "prompt_tokens": 1115,
+            "prompt_tokens_per_s": 124.3,
+            "answer_tokens": 35,
+            "answer_tokens_per_s": 15.4,
+            "sources_given": [
+              "clc_523_sea_ocean",
+              "clc_121_industrial_commercial_units",
+              "clc_511_water_courses",
+              "clc_511_water_courses",
+              "clc_512_water_bodies"
+            ],
+            "answer": "La mer commence par rapport à la marée à la zone seaward de la limite de basse marée. [clc_523_sea_ocean]"
+          },
+          {
+            "question": "Tous les combien de jours le satellite repasse-t-il au même endroit ?",
+            "total_s": 13.7,
+            "load_s": 0.0,
+            "prompt_tokens": 1099,
+            "prompt_tokens_per_s": 121.4,
+            "answer_tokens": 70,
+            "answer_tokens_per_s": 15.2,
+            "sources_given": [
+              "sentinel2_wikipedia",
+              "sentinel2_wikipedia",
+              "ndvi_wikipedia",
+              "ndvi_wikipedia",
+              "sentinel2_wikipedia"
+            ],
+            "answer": "Le satellite Sentinel-2 repasse tous les 10 jours au même endroit, en considérant des angles de vue similaires. Cependant, à des latitudes élevées, certains endroits seront observés deux ou plus fois par semaine, mais avec des angles de vue différents. [sentinel2_wikipedia]"
+          },
+          {
+            "question": "Comment calcule-t-on l'indice de végétation à partir du rouge et du proche infrarouge ?",
+            "total_s": 22.32,
+            "load_s": 0.0,
+            "prompt_tokens": 975,
+            "prompt_tokens_per_s": 127.8,
+            "answer_tokens": 221,
+            "answer_tokens_per_s": 15.1,
+            "sources_given": [
+              "ndvi_wikipedia",
+              "ndvi_wikipedia",
+              "ndvi_wikipedia",
+              "ndvi_wikipedia",
+              "ndvi_wikipedia"
+            ],
+            "answer": "L'indice de végétation (NDVI) est calculé à partir du rouge et du proche infrarouge en utilisant la formule suivante : [ndvi_wikipedia]\n\\[ \\text{NDVI} = \\frac{\\text{Red} - \\text{NIR}}{\\text{Red} + \\text{NIR}} \\]\noù Red et NIR représentent les mesures de réflectance spectrale acquises dans les régions rouge (visible) et proche infrarouge, respectivement. Ces mesures de réflectance sont elles-mêmes des ratios de la radiation réfléchie par rapport à la radiation incidente dans chaque bande spectrale individuellement, donc elles prennent des valeurs comprises entre 0 et 1. Par conception, l'NDVI varie entre -1 et +1. L'NDVI est fonctionnellement, mais pas linéairement, équivalent à la simple ratio rouge/proche infrarouge (NIR/VIS)."
+          },
+          {
+            "question": "Quel est le prix moyen d'un hectare de vigne en France ?",
+            "total_s": 11.29,
+            "load_s": 0.0,
+            "prompt_tokens": 1119,
+            "prompt_tokens_per_s": 123.6,
+            "answer_tokens": 34,
+            "answer_tokens_per_s": 15.4,
+            "sources_given": [
+              "clc_221_vineyards",
+              "ndvi_wikipedia",
+              "clc_221_vineyards",
+              "clc_211_arable_land",
+              "ndvi_wikipedia"
+            ],
+            "answer": "Preuves insuffisantes\n\nLes passages fournis ne contiennent aucune information sur le prix moyen d'un hectare de vigne en France."
+          },
+          {
+            "question": "Quelle est la profondeur du lac Léman ?",
+            "total_s": 13.07,
+            "load_s": 0.0,
+            "prompt_tokens": 1500,
+            "prompt_tokens_per_s": 120.2,
+            "answer_tokens": 9,
+            "answer_tokens_per_s": 16.0,
+            "sources_given": [
+              "sentinel2_wikipedia",
+              "sentinel2_wikipedia",
+              "clc_122_road_rail_networks",
+              "sentinel2_wikipedia",
+              "clc_511_water_courses"
+            ],
+            "answer": "Preuves insuffisantes."
+          }
+        ]
+      },
+      "memory_with_embedder": {
+        "ollama_processes_gb": 4.05,
+        "available_before_gb": 9.69,
+        "available_after_gb": 5.8,
+        "ollama_ps_gb": {
+          "bge-m3:latest": 1.16,
+          "qwen2.5:3b": 2.02
+        }
+      }
+    },
+    "llama3.2:3b": {
+      "first_call_3_passages": {
+        "question": "Quelle hauteur minimale les arbres doivent-ils avoir dans une forêt de feuillus ?",
+        "total_s": 6.65,
+        "load_s": 2.3,
+        "prompt_tokens": 556,
+        "prompt_tokens_per_s": 134.2,
+        "answer_tokens": 4,
+        "answer_tokens_per_s": 19.8,
+        "sources_given": [
+          "clc_312_coniferous_forest",
+          "clc_312_coniferous_forest",
+          "clc_311_broad_leaved_forest"
+        ],
+        "answer": "5 m."
+      },
+      "3_passages": {
+        "median_s": 8.0,
+        "max_s": 13.47,
+        "runs": [
+          {
+            "question": "Quelle hauteur minimale les arbres doivent-ils avoir dans une forêt de feuillus ?",
+            "total_s": 4.47,
+            "load_s": 0.0,
+            "prompt_tokens": 559,
+            "prompt_tokens_per_s": 132.0,
+            "answer_tokens": 4,
+            "answer_tokens_per_s": 19.7,
+            "sources_given": [
+              "clc_312_coniferous_forest",
+              "clc_312_coniferous_forest",
+              "clc_311_broad_leaved_forest"
+            ],
+            "answer": "5 m."
+          },
+          {
+            "question": "Les céréales et les légumes cultivés en rotation, c'est quelle classe ?",
+            "total_s": 8.53,
+            "load_s": 0.0,
+            "prompt_tokens": 827,
+            "prompt_tokens_per_s": 131.7,
+            "answer_tokens": 33,
+            "answer_tokens_per_s": 14.9,
+            "sources_given": [
+              "clc_211_arable_land",
+              "clc_231_pastures",
+              "clc_211_arable_land"
+            ],
+            "answer": "Selon les passages fournis, les céréales et les légumes cultivés en rotation sont inclus dans la classe [clc_211_arable_land]."
+          },
+          {
+            "question": "Les prairies alpines au-dessus de la limite des arbres sont-elles naturelles ?",
+            "total_s": 10.18,
+            "load_s": 0.0,
+            "prompt_tokens": 754,
+            "prompt_tokens_per_s": 132.5,
+            "answer_tokens": 63,
+            "answer_tokens_per_s": 14.2,
+            "sources_given": [
+              "clc_321_natural_grassland",
+              "clc_321_natural_grassland",
+              "clc_321_natural_grassland"
+            ],
+            "answer": "Oui, selon la définition de la classe 321 [clc_321_natural_grassland], les prairies alpines au-dessus de la limite des arbres sont des \"Grass formations which occur in high mountains above the timberline as natural climax-state herbaceous plant communities\"."
+          },
+          {
+            "question": "Quelle largeur minimale une autoroute doit-elle avoir pour être cartographiée ?",
+            "total_s": 7.77,
+            "load_s": 0.0,
+            "prompt_tokens": 661,
+            "prompt_tokens_per_s": 124.4,
+            "answer_tokens": 37,
+            "answer_tokens_per_s": 15.4,
+            "sources_given": [
+              "clc_122_road_rail_networks",
+              "clc_122_road_rail_networks",
+              "sentinel2_wikipedia"
+            ],
+            "answer": "Selon le passage [clc_122_road_rail_networks], la largeur minimale d'une autoroute pour être cartographiée est de 100 m."
+          },
+          {
+            "question": "Un grand centre commercial fait-il partie des zones industrielles ?",
+            "total_s": 7.73,
+            "load_s": 0.0,
+            "prompt_tokens": 700,
+            "prompt_tokens_per_s": 132.9,
+            "answer_tokens": 37,
+            "answer_tokens_per_s": 15.3,
+            "sources_given": [
+              "clc_121_industrial_commercial_units",
+              "clc_121_industrial_commercial_units",
+              "clc_121_industrial_commercial_units"
+            ],
+            "answer": "Non, un grand centre commercial ne fait pas partie des zones industrielles, car il s'agit d'un complexe commercial, mais pas d'un complexe industriel."
+          },
+          {
+            "question": "Où commence la mer par rapport à la marée ?",
+            "total_s": 8.21,
+            "load_s": 0.0,
+            "prompt_tokens": 701,
+            "prompt_tokens_per_s": 133.3,
+            "answer_tokens": 44,
+            "answer_tokens_per_s": 15.1,
+            "sources_given": [
+              "clc_523_sea_ocean",
+              "clc_121_industrial_commercial_units",
+              "clc_511_water_courses"
+            ],
+            "answer": "Selon la définition fournie, la mer commence \"Zone seaward of the lowest tide limit\". Cela signifie que la mer commence à partir de la limite la plus basse de la marée."
+          },
+          {
+            "question": "Tous les combien de jours le satellite repasse-t-il au même endroit ?",
+            "total_s": 7.58,
+            "load_s": 0.0,
+            "prompt_tokens": 780,
+            "prompt_tokens_per_s": 132.6,
+            "answer_tokens": 25,
+            "answer_tokens_per_s": 15.1,
+            "sources_given": [
+              "sentinel2_wikipedia",
+              "sentinel2_wikipedia",
+              "ndvi_wikipedia"
+            ],
+            "answer": "Selon les informations fournies, le satellite Sentinel-2 repasse au même endroit tous les 10 jours."
+          },
+          {
+            "question": "Comment calcule-t-on l'indice de végétation à partir du rouge et du proche infrarouge ?",
+            "total_s": 11.9,
+            "load_s": 0.0,
+            "prompt_tokens": 715,
+            "prompt_tokens_per_s": 133.4,
+            "answer_tokens": 96,
+            "answer_tokens_per_s": 14.8,
+            "sources_given": [
+              "ndvi_wikipedia",
+              "ndvi_wikipedia",
+              "ndvi_wikipedia"
+            ],
+            "answer": "L'indice de végétation est calculé à partir du ratio de la différence des radiances du rouge et de l'infrarouge sur leur somme, qui est une normalisation pour ajuster les effets du angle de soleil. La formule est : NDVI = (R - NIR) / (R + NIR), où R est la radiance du rouge et NIR est la radiance du proche infrarouge."
+          },
+          {
+            "question": "Quel est le prix moyen d'un hectare de vigne en France ?",
+            "total_s": 5.47,
+            "load_s": 0.0,
+            "prompt_tokens": 650,
+            "prompt_tokens_per_s": 133.2,
+            "answer_tokens": 9,
+            "answer_tokens_per_s": 16.5,
+            "sources_given": [
+              "clc_221_vineyards",
+              "ndvi_wikipedia",
+              "clc_221_vineyards"
+            ],
+            "answer": "Pruves insuffisantes."
+          },
+          {
+            "question": "Quelle est la profondeur du lac Léman ?",
+            "total_s": 13.47,
+            "load_s": 0.0,
+            "prompt_tokens": 941,
+            "prompt_tokens_per_s": 120.0,
+            "answer_tokens": 82,
+            "answer_tokens_per_s": 14.7,
+            "sources_given": [
+              "sentinel2_wikipedia",
+              "sentinel2_wikipedia",
+              "clc_122_road_rail_networks"
+            ],
+            "answer": "Aucune information n'est fournie dans les passages fournis pour répondre à cette question. Les passages traitent de la couverture terrestre Sentinel-2 et de la classification des infrastructures routières et ferroviaires, mais pas de la géographie ou des caractéristiques du lac Léman. La réponse est donc : preuves insuffisantes."
+          }
+        ]
+      },
+      "5_passages": {
+        "median_s": 11.6,
+        "max_s": 15.36,
+        "runs": [
+          {
+            "question": "Quelle hauteur minimale les arbres doivent-ils avoir dans une forêt de feuillus ?",
+            "total_s": 7.0,
+            "load_s": 0.0,
+            "prompt_tokens": 881,
+            "prompt_tokens_per_s": 130.7,
+            "answer_tokens": 4,
+            "answer_tokens_per_s": 19.1,
+            "sources_given": [
+              "clc_312_coniferous_forest",
+              "clc_312_coniferous_forest",
+              "clc_311_broad_leaved_forest",
+              "clc_311_broad_leaved_forest",
+              "clc_311_broad_leaved_forest"
+            ],
+            "answer": "5 m."
+          },
+          {
+            "question": "Les céréales et les légumes cultivés en rotation, c'est quelle classe ?",
+            "total_s": 12.32,
+            "load_s": 0.0,
+            "prompt_tokens": 1271,
+            "prompt_tokens_per_s": 125.7,
+            "answer_tokens": 30,
+            "answer_tokens_per_s": 13.9,
+            "sources_given": [
+              "clc_211_arable_land",
+              "clc_231_pastures",
+              "clc_211_arable_land",
+              "clc_211_arable_land",
+              "clc_211_arable_land"
+            ],
+            "answer": "Les céréales et les légumes cultivés en rotation sont inclus dans la classe 211 (Non-irrigated arable land)."
+          },
+          {
+            "question": "Les prairies alpines au-dessus de la limite des arbres sont-elles naturelles ?",
+            "total_s": 14.65,
+            "load_s": 0.0,
+            "prompt_tokens": 1156,
+            "prompt_tokens_per_s": 127.6,
+            "answer_tokens": 78,
+            "answer_tokens_per_s": 14.1,
+            "sources_given": [
+              "clc_321_natural_grassland",
+              "clc_321_natural_grassland",
+              "clc_321_natural_grassland",
+              "clc_312_coniferous_forest",
+              "clc_321_natural_grassland"
+            ],
+            "answer": "Oui, les prairies alpines au-dessus de la limite des arbres sont naturelles, car elles sont des communautés herbacées qui se développent dans des conditions qui ne permettent pas la survie et le développement de la végétation arbustieuse ou arboreuse. [clc_321_natural_grassland]"
+          },
+          {
+            "question": "Quelle largeur minimale une autoroute doit-elle avoir pour être cartographiée ?",
+            "total_s": 10.94,
+            "load_s": 0.0,
+            "prompt_tokens": 1057,
+            "prompt_tokens_per_s": 127.4,
+            "answer_tokens": 37,
+            "answer_tokens_per_s": 14.3,
+            "sources_given": [
+              "clc_122_road_rail_networks",
+              "clc_122_road_rail_networks",
+              "sentinel2_wikipedia",
+              "clc_112_discontinuous_urban_fabric",
+              "clc_511_water_courses"
+            ],
+            "answer": "Selon le passage [clc_122_road_rail_networks], la largeur minimale d'une autoroute pour être cartographiée est de 100 m."
+          },
+          {
+            "question": "Un grand centre commercial fait-il partie des zones industrielles ?",
+            "total_s": 10.19,
+            "load_s": 0.0,
+            "prompt_tokens": 1021,
+            "prompt_tokens_per_s": 128.9,
+            "answer_tokens": 32,
+            "answer_tokens_per_s": 14.5,
+            "sources_given": [
+              "clc_121_industrial_commercial_units",
+              "clc_121_industrial_commercial_units",
+              "clc_121_industrial_commercial_units",
+              "clc_121_industrial_commercial_units",
+              "clc_121_industrial_commercial_units"
+            ],
+            "answer": "Oui, un grand centre commercial fait partie des zones industrielles, car il est considéré comme un type de complexe commercial et industriel."
+          },
+          {
+            "question": "Où commence la mer par rapport à la marée ?",
+            "total_s": 11.75,
+            "load_s": 0.0,
+            "prompt_tokens": 1078,
+            "prompt_tokens_per_s": 125.1,
+            "answer_tokens": 44,
+            "answer_tokens_per_s": 14.3,
+            "sources_given": [
+              "clc_523_sea_ocean",
+              "clc_121_industrial_commercial_units",
+              "clc_511_water_courses",
+              "clc_511_water_courses",
+              "clc_512_water_bodies"
+            ],
+            "answer": "Selon la définition fournie, la mer commence \"Zone seaward of the lowest tide limit\". C'est-à-dire que la mer commence où la marée atteint son niveau le plus bas."
+          },
+          {
+            "question": "Tous les combien de jours le satellite repasse-t-il au même endroit ?",
+            "total_s": 11.52,
+            "load_s": 0.0,
+            "prompt_tokens": 1057,
+            "prompt_tokens_per_s": 128.3,
+            "answer_tokens": 46,
+            "answer_tokens_per_s": 14.3,
+            "sources_given": [
+              "sentinel2_wikipedia",
+              "sentinel2_wikipedia",
+              "ndvi_wikipedia",
+              "ndvi_wikipedia",
+              "sentinel2_wikipedia"
+            ],
+            "answer": "Le satellite Sentinel-2 repasse tous les 5 jours au même endroit, car les deux satellites sont phasés de 180 degrés l'un par rapport à l'autre sur la même orbite."
+          },
+          {
+            "question": "Comment calcule-t-on l'indice de végétation à partir du rouge et du proche infrarouge ?",
+            "total_s": 12.39,
+            "load_s": 0.0,
+            "prompt_tokens": 984,
+            "prompt_tokens_per_s": 130.4,
+            "answer_tokens": 69,
+            "answer_tokens_per_s": 14.4,
+            "sources_given": [
+              "ndvi_wikipedia",
+              "ndvi_wikipedia",
+              "ndvi_wikipedia",
+              "ndvi_wikipedia",
+              "ndvi_wikipedia"
+            ],
+            "answer": "L'indice de végétation est calculé à partir du ratio de la différence des radiances du rouge et de l'infrarouge sur leur somme. C'est-à-dire : NDVI = (R rouge - R infrarouge) / (R rouge + R infrarouge)."
+          },
+          {
+            "question": "Quel est le prix moyen d'un hectare de vigne en France ?",
+            "total_s": 9.5,
+            "load_s": 0.0,
+            "prompt_tokens": 1089,
+            "prompt_tokens_per_s": 122.8,
+            "answer_tokens": 9,
+            "answer_tokens_per_s": 15.5,
+            "sources_given": [
+              "clc_221_vineyards",
+              "ndvi_wikipedia",
+              "clc_221_vineyards",
+              "clc_211_arable_land",
+              "ndvi_wikipedia"
+            ],
+            "answer": "Pruves insuffisantes."
+          },
+          {
+            "question": "Quelle est la profondeur du lac Léman ?",
+            "total_s": 15.36,
+            "load_s": 0.0,
+            "prompt_tokens": 1378,
+            "prompt_tokens_per_s": 123.9,
+            "answer_tokens": 57,
+            "answer_tokens_per_s": 13.6,
+            "sources_given": [
+              "sentinel2_wikipedia",
+              "sentinel2_wikipedia",
+              "clc_122_road_rail_networks",
+              "sentinel2_wikipedia",
+              "clc_511_water_courses"
+            ],
+            "answer": "Aucune information n'est fournie dans les passages fournis pour répondre à cette question. Les passages traitent des informations relatives aux bandes spectrales du satellite Sentinel-2, aux classes de couverture CORINE et aux caractéristiques du système MSI."
+          }
+        ]
+      },
+      "memory_with_embedder": {
+        "ollama_processes_gb": 5.65,
+        "available_before_gb": 9.75,
+        "available_after_gb": 4.04,
+        "ollama_ps_gb": {
+          "bge-m3:latest": 1.16,
+          "llama3.2:3b": 2.39
+        }
+      }
+    }
+  }
+}
