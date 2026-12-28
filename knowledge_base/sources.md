@@ -22,7 +22,7 @@ Ne garder que des documents dont la licence autorise la réutilisation.
 | `clc_523_sea_ocean.md` | CORINE Land Cover 5.2.3 Sea and ocean | https://land.copernicus.eu/content/corine-land-cover-nomenclature-guidelines/html/index-clc-523.html | Copernicus (accès libre, complet et ouvert) | SeaLake | 27/12/2026 |
 | `eurosat_readme.md` | EuroSAT: Land Use and Land Cover Classification with Sentinel-2 (official README) | https://github.com/phelber/EuroSAT | MIT | — | 27/12/2026 |
 | `ndvi_wikipedia.md` | Normalized difference vegetation index (Wikipedia) | https://en.wikipedia.org/w/index.php?title=Normalized_difference_vegetation_index&oldid=1370999071 | CC BY-SA 4.0 | — | 27/12/2026 |
-| `project_confusions.md` | Confusions entre classes observées dans le projet (en cours de rédaction, pas encore indexé) | — | document du projet | toutes | 27/12/2026 |
+| `project_confusions.md` | Confusions entre classes observées dans le projet | — | document du projet | toutes | 27/12/2026 |
 | `project_dataset.md` | Le jeu de données EuroSAT utilisé dans le projet | — | document du projet | toutes | 27/12/2026 |
 | `sentinel2_wikipedia.md` | Sentinel-2 (Wikipedia) | https://en.wikipedia.org/w/index.php?title=Sentinel-2&oldid=1387286813 | CC BY-SA 4.0 | — | 27/12/2026 |
 
