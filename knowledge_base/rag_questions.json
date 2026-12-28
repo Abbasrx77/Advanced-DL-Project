@@ -157,12 +157,14 @@
     "expected_passages": [
       [
         "Areas planted with vines",
-        "comme les vergers et les vignes"
+        "comme les vergers et les vignes",
+        "Les rangs de vigne ou d'arbres fruitiers"
       ],
       [
         "Cultivated parcels planted with fruit trees",
         "orchards: apples",
-        "comme les vergers et les vignes"
+        "comme les vergers et les vignes",
+        "Les rangs de vigne ou d'arbres fruitiers"
       ]
     ]
   },
