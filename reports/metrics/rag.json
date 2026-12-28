@@ -7,7 +7,7 @@
   "limits": [
     "Échantillon réduit : 20 questions, dont 4 sans réponse dans les documents. Un écart d'une ou deux réponses entre les deux modèles ne prouve pas que l'un est meilleur.",
     "Chaque question n'a été évaluée qu'une fois, alors que les réponses peuvent varier d'un essai à l'autre, même avec une température de 0 : sur 4 autres questions posées deux fois, la réponse a changé 2 fois avec qwen2.5:3b et 1 fois avec llama3.2:3b.",
-    "Les réponses ont été notées à la main par une seule personne, qui a aussi écrit les questions.",
+    "Les 20 questions ont été préparées avec l'aide d'une IA, puis validées par l'auteur du RAG, qui a aussi noté les réponses à la main, avec une relecture des notes par une IA.",
     "Question 9 : des passages d'une autre classe (AnnualCrop) ont été récupérés, et les deux modèles ont attribué ces cultures à PermanentCrop. Une amélioration possible, non testée, serait de filtrer la recherche avec la classe prédite.",
     "Retrouver le bon passage ne suffit pas : qwen2.5:3b répond faux aux questions 6 et 13 alors qu'il l'a reçu, et llama3.2:3b aux questions 11 et 12.",
     "Les refus restent imparfaits : le seuil de similarité n'a écarté qu'une des 4 questions sans réponse (la 20). Pour les autres, le refus dépend du LLM, qui répond parfois avec des connaissances absentes des documents (question 18 pour qwen2.5:3b, 17 et 19 pour llama3.2:3b).",
