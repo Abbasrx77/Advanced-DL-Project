@@ -12,7 +12,9 @@ tqdm==4.70.1
 langchain==1.5.2
 langchain-community==0.4.2
 langchain-ollama==1.1.0
+langchain-chroma==1.2.0
 chromadb==1.5.9
+pypdf==7.4.2
 faiss-cpu==1.16.0
 gradio==6.32.0
 jupyter==1.1.1

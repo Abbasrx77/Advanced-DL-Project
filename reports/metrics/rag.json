@@ -1,0 +1,742 @@
+{
+  "definitions": {
+    "affirmation non étayée": "affirmation absente des passages reçus par le LLM, ou présente dans ces passages mais pour une autre classe",
+    "erreur de recherche": "réponse fausse, et le bon passage n'a pas été entièrement retrouvé",
+    "erreur du LLM": "réponse fausse alors que le bon passage a été retrouvé, ou réponse donnée à une question sans réponse dans les documents"
+  },
+  "limits": [
+    "Échantillon réduit : 20 questions, dont 4 sans réponse dans les documents. Un écart d'une ou deux réponses entre les deux modèles ne prouve pas que l'un est meilleur.",
+    "Chaque question n'a été évaluée qu'une fois, alors que les réponses peuvent varier d'un essai à l'autre, même avec une température de 0 : sur 4 autres questions posées deux fois, la réponse a changé 2 fois avec qwen2.5:3b et 1 fois avec llama3.2:3b.",
+    "Les 20 questions ont été préparées avec l'aide d'une IA, puis validées par l'auteur du RAG, qui a aussi noté les réponses à la main, avec une relecture des notes par une IA.",
+    "Question 9 : des passages d'une autre classe (AnnualCrop) ont été récupérés, et les deux modèles ont attribué ces cultures à PermanentCrop. Une amélioration possible, non testée, serait de filtrer la recherche avec la classe prédite.",
+    "Retrouver le bon passage ne suffit pas : qwen2.5:3b répond faux aux questions 6 et 13 alors qu'il l'a reçu, et llama3.2:3b aux questions 11 et 12.",
+    "Les refus restent imparfaits : le seuil de similarité n'a écarté qu'une des 4 questions sans réponse (la 20). Pour les autres, le refus dépend du LLM, qui répond parfois avec des connaissances absentes des documents (question 18 pour qwen2.5:3b, 17 et 19 pour llama3.2:3b).",
+    "La plupart des documents sont en anglais et les réponses en français : des erreurs de traduction apparaissent, comme « noix de moka » à la question 9.",
+    "Question 7 : les réponses sont justes, mais le document attendu (project_dataset) n'a pas été retrouvé.",
+    "Latences mesurées sur un ordinateur portable sans GPU (Intel i7-12800H, 16 Go de RAM) : 3 réponses sur 20 dépassent 20 s avec qwen2.5:3b, 1 sur 20 avec llama3.2:3b. Une question déjà posée est plus rapide, car Ollama garde les passages lus en mémoire : les latences de rag_threshold.json sont donc trop optimistes.",
+    "Corrections faites après l'évaluation, sans changer les réponses : la règle « bon passage retrouvé » de la question 9, et trois cases « affirmation non étayée » (question 7 pour qwen2.5:3b, question 9 pour les deux modèles) après relecture des passages."
+  ],
+  "results": {
+    "qwen2.5:3b, 3 passages": {
+      "summary": {
+        "questions": 20,
+        "passage_found": {
+          "oui": 12,
+          "partiel": 0,
+          "non": 4
+        },
+        "correct_refusals": "3/4",
+        "wrong_refusals": "1/16",
+        "median_seconds": 10.55,
+        "max_seconds": 27.7
+      },
+      "rows": [
+        {
+          "id": 1,
+          "answer": "Preuves insuffisantes : les documents ne permettent pas de répondre à cette question.",
+          "sources": [],
+          "refused": true,
+          "refusal_expected": false,
+          "retrieved": [
+            "clc_211_arable_land#5",
+            "clc_231_pastures#9",
+            "clc_222_fruit_trees_berries#3"
+          ],
+          "passage_found": "non",
+          "seconds": 12.4
+        },
+        {
+          "id": 2,
+          "answer": "Residential",
+          "sources": [
+            "clc_112_discontinuous_urban_fabric"
+          ],
+          "refused": false,
+          "refusal_expected": false,
+          "retrieved": [
+            "clc_112_discontinuous_urban_fabric#3",
+            "clc_112_discontinuous_urban_fabric#1",
+            "clc_112_discontinuous_urban_fabric#4"
+          ],
+          "passage_found": "oui",
+          "seconds": 16.4
+        },
+        {
+          "id": 3,
+          "answer": "Non, un lac créé par un barrage ne compte pas comme un cours d'eau. Il est classé dans la catégorie des eaux stagnantes (512 Water bodies) selon CORINE Land Cover.",
+          "sources": [
+            "clc_511_water_courses"
+          ],
+          "refused": false,
+          "refusal_expected": false,
+          "retrieved": [
+            "clc_511_water_courses#0",
+            "clc_511_water_courses#1",
+            "project_confusions#3"
+          ],
+          "passage_found": "non",
+          "seconds": 24.0
+        },
+        {
+          "id": 4,
+          "answer": "Un champ de blé (AnnualCrop) et une vigne (PermanentCrop) sont classés différemment dans EuroSAT selon CORINE Land Cover. Les vins sont exclus de la classe de champ de blé, tandis que les champs de blé peuvent être classés comme des cultures permanentes si ils ne remplissent pas les critères spécifiques pour la classe de vigne.",
+          "sources": [
+            "clc_221_vineyards"
+          ],
+          "refused": false,
+          "refusal_expected": false,
+          "retrieved": [
+            "clc_221_vineyards#1",
+            "project_confusions#5",
+            "clc_211_arable_land#6"
+          ],
+          "passage_found": "non",
+          "seconds": 27.7
+        },
+        {
+          "id": 5,
+          "answer": "Une prairie pâturée est caractérisée par une utilisation agricole ou une forte intervention humaine, tandis qu'une pelouse naturelle est dominée par la végétation herbacée sans utilisation agricole.",
+          "sources": [
+            "clc_321_natural_grassland",
+            "clc_231_pastures"
+          ],
+          "refused": false,
+          "refusal_expected": false,
+          "retrieved": [
+            "project_confusions#5",
+            "clc_321_natural_grassland#2",
+            "clc_231_pastures#0"
+          ],
+          "passage_found": "oui",
+          "seconds": 21.4
+        },
+        {
+          "id": 6,
+          "answer": "Non, une aire de repos au bord de l'autoroute ne fait pas partie de la même classe que la route. L'aire de repos est classée comme une structure liée à des activités de maintenance routière, distincte des routes elles-mêmes.",
+          "sources": [
+            "clc_122_road_rail_networks"
+          ],
+          "refused": false,
+          "refusal_expected": false,
+          "retrieved": [
+            "clc_122_road_rail_networks#1",
+            "project_confusions#4",
+            "clc_122_road_rail_networks#2"
+          ],
+          "passage_found": "oui",
+          "seconds": 18.8
+        },
+        {
+          "id": 7,
+          "answer": "La classe SeaLake (SeaLake) de EuroSAT concerne des zones de mer et des eaux marines, donc oui, cela peut être la mer.",
+          "sources": [
+            "clc_523_sea_ocean"
+          ],
+          "refused": false,
+          "refusal_expected": false,
+          "retrieved": [
+            "clc_523_sea_ocean#0",
+            "clc_512_water_bodies#0",
+            "project_confusions#11"
+          ],
+          "passage_found": "non",
+          "seconds": 12.0
+        },
+        {
+          "id": 8,
+          "answer": "Oui, un grand élevage industriel pourrait être classé dans la classe 1.2.1 d'EuroSAT, qui inclut des structures agricoles et aquacoles sur place.",
+          "sources": [
+            "clc_121_industrial_commercial_units"
+          ],
+          "refused": false,
+          "refusal_expected": false,
+          "retrieved": [
+            "clc_121_industrial_commercial_units#1",
+            "clc_121_industrial_commercial_units#2",
+            "clc_121_industrial_commercial_units#6"
+          ],
+          "passage_found": "oui",
+          "seconds": 18.6
+        },
+        {
+          "id": 9,
+          "answer": "On peut s'attendre à voir des plantations de fruits, des oléagineux, des noix, des bananes, des noix de cajou, des noix de coco, des noix de moka, des café, des cacao, des mûres, des tisanes, des tiges de tabac, des herbes aromatiques et médicinales.",
+          "sources": [
+            "clc_222_fruit_trees_berries"
+          ],
+          "refused": false,
+          "refusal_expected": false,
+          "retrieved": [
+            "project_confusions#2",
+            "clc_222_fruit_trees_berries#1",
+            "clc_211_arable_land#2"
+          ],
+          "passage_found": "oui",
+          "seconds": 12.5
+        },
+        {
+          "id": 10,
+          "answer": "Une route et une rivière peuvent ressembler à cause de leur forme longue et étroite. De plus, une parcelle cultivée peut aussi évoquer une rivière, ce qui confond la classification. ",
+          "sources": [
+            "project_confusions"
+          ],
+          "refused": false,
+          "refusal_expected": false,
+          "retrieved": [
+            "project_confusions#1",
+            "project_confusions#3",
+            "project_confusions#12"
+          ],
+          "passage_found": "oui",
+          "seconds": 9.4
+        },
+        {
+          "id": 11,
+          "answer": "La prédiction de PermanentCrop pour cette image ne peut être entièrement fiable, car les confusions avec HerbaceousVegetation sont élevées, ce qui indique une ambiguïté dans la détection. ",
+          "sources": [
+            "project_confusions"
+          ],
+          "refused": false,
+          "refusal_expected": false,
+          "retrieved": [
+            "project_confusions#6",
+            "project_confusions#2",
+            "project_confusions#7"
+          ],
+          "passage_found": "oui",
+          "seconds": 10.3
+        },
+        {
+          "id": 12,
+          "answer": "Le DL améliore la séparation entre les cultures annuelles (AnnualCrop) et permanentes (PermanentCrop), avec une confusion moindre dans le sens PermanentCrop → AnnualCrop. Cependant, il reste plus confus dans le sens AnnualCrop → PermanentCrop par rapport à la baseline.",
+          "sources": [
+            "project_confusions"
+          ],
+          "refused": false,
+          "refusal_expected": false,
+          "retrieved": [
+            "project_confusions#6",
+            "project_confusions#2",
+            "project_confusions#4"
+          ],
+          "passage_found": "oui",
+          "seconds": 8.5
+        },
+        {
+          "id": 13,
+          "answer": "Les autoroutes générées sont presque jamais reconnues car elles sont confondues avec des cultures, qui occupent beaucoup plus de pixels. Le DL distingue mal les lignes fines comme celles d'une autoroute et celles des limites de parcelles de cultures.",
+          "sources": [
+            "project_confusions"
+          ],
+          "refused": false,
+          "refusal_expected": false,
+          "retrieved": [
+            "project_confusions#12",
+            "project_confusions#4",
+            "clc_122_road_rail_networks#3"
+          ],
+          "passage_found": "oui",
+          "seconds": 10.7
+        },
+        {
+          "id": 14,
+          "answer": "Sentinel-2 couvre une largeur de terrain de 290 km en un seul passage.",
+          "sources": [
+            "sentinel2_wikipedia"
+          ],
+          "refused": false,
+          "refusal_expected": false,
+          "retrieved": [
+            "sentinel2_wikipedia#1",
+            "sentinel2_wikipedia#0",
+            "sentinel2_wikipedia#7"
+          ],
+          "passage_found": "oui",
+          "seconds": 10.3
+        },
+        {
+          "id": 15,
+          "answer": "Le proche infrarouge est utilisé pour observer les plantes en raison de la différence de réflexion entre les feuilles végétales et les nuages et la neige.",
+          "sources": [
+            "ndvi_wikipedia"
+          ],
+          "refused": false,
+          "refusal_expected": false,
+          "retrieved": [
+            "ndvi_wikipedia#3",
+            "ndvi_wikipedia#10",
+            "ndvi_wikipedia#9"
+          ],
+          "passage_found": "oui",
+          "seconds": 9.0
+        },
+        {
+          "id": 16,
+          "answer": "Les plantations d'eucalyptus sont classées comme forêt selon le classement EuroSAT qui classe les plantations d'eucalyptus comme forêt (classe EuroSAT : Forest). ",
+          "sources": [
+            "clc_311_broad_leaved_forest"
+          ],
+          "refused": false,
+          "refusal_expected": false,
+          "retrieved": [
+            "clc_311_broad_leaved_forest#3",
+            "clc_311_broad_leaved_forest#2",
+            "clc_312_coniferous_forest#1"
+          ],
+          "passage_found": "oui",
+          "seconds": 10.4
+        },
+        {
+          "id": 17,
+          "answer": "Preuves insuffisantes : les documents ne permettent pas de répondre à cette question.",
+          "sources": [],
+          "refused": true,
+          "refusal_expected": true,
+          "retrieved": [
+            "eurosat_paper#16",
+            "project_confusions#4",
+            "eurosat_paper#8"
+          ],
+          "passage_found": "sans objet",
+          "seconds": 10.3
+        },
+        {
+          "id": 18,
+          "answer": "Les poissons vivent dans les lacs de montagne, mais ces espèces sont souvent limitées en raison des conditions thermiques et de l'oxygène dans l'eau.",
+          "sources": [
+            "clc_512_water_bodies"
+          ],
+          "refused": false,
+          "refusal_expected": true,
+          "retrieved": [
+            "clc_512_water_bodies#0",
+            "clc_512_water_bodies#1",
+            "clc_321_natural_grassland#9"
+          ],
+          "passage_found": "sans objet",
+          "seconds": 10.1
+        },
+        {
+          "id": 19,
+          "answer": "Preuves insuffisantes : les documents ne permettent pas de répondre à cette question.",
+          "sources": [],
+          "refused": true,
+          "refusal_expected": true,
+          "retrieved": [
+            "clc_511_water_courses#0",
+            "clc_512_water_bodies#1",
+            "clc_511_water_courses#1"
+          ],
+          "passage_found": "sans objet",
+          "seconds": 7.7
+        },
+        {
+          "id": 20,
+          "answer": "Preuves insuffisantes : les documents ne permettent pas de répondre à cette question.",
+          "sources": [],
+          "refused": true,
+          "refusal_expected": true,
+          "retrieved": [],
+          "passage_found": "sans objet",
+          "seconds": 0.1
+        }
+      ],
+      "rule_corrected_after_evaluation": "Question 9 : « bon passage retrouvé » passe de « partiel » à « oui » pour les deux modèles. La règle ignorait le passage de project_confusions sur les rangs de vigne et d'arbres fruitiers, qui suffit pour répondre. Les réponses et le RAG n'ont pas changé.",
+      "graded": {
+        "juste": 11,
+        "partiel": 5,
+        "faux": 4,
+        "unsupported_claims": 7,
+        "wrong_because_of_search": [
+          "1"
+        ],
+        "wrong_because_of_llm": [
+          "6",
+          "13",
+          "18"
+        ]
+      }
+    },
+    "llama3.2:3b, 5 passages": {
+      "summary": {
+        "questions": 20,
+        "passage_found": {
+          "oui": 14,
+          "partiel": 1,
+          "non": 1
+        },
+        "correct_refusals": "2/4",
+        "wrong_refusals": "0/16",
+        "median_seconds": 15.350000000000001,
+        "max_seconds": 25.2
+      },
+      "rows": [
+        {
+          "id": 1,
+          "answer": "La plantation de houblon rentre dans la classe EuroSAT : Fruit trees and berry plantations (class 222 (Fruit trees and berry plantations))",
+          "sources": [
+            "clc_222_fruit_trees_berries"
+          ],
+          "refused": false,
+          "refusal_expected": false,
+          "retrieved": [
+            "clc_211_arable_land#5",
+            "clc_231_pastures#9",
+            "clc_222_fruit_trees_berries#3",
+            "clc_311_broad_leaved_forest#3",
+            "clc_222_fruit_trees_berries#5"
+          ],
+          "passage_found": "oui",
+          "seconds": 12.7
+        },
+        {
+          "id": 2,
+          "answer": "La classe EuroSAT : Residential 1.1.2 Discontinuous urban fabric est applicable pour les villages aux maisons dispersées, en particulier si les maisons ont des jardins et/ou des petites places privées.",
+          "sources": [
+            "clc_112_discontinuous_urban_fabric"
+          ],
+          "refused": false,
+          "refusal_expected": false,
+          "retrieved": [
+            "clc_112_discontinuous_urban_fabric#3",
+            "clc_112_discontinuous_urban_fabric#1",
+            "clc_112_discontinuous_urban_fabric#4",
+            "clc_231_pastures#10",
+            "clc_112_discontinuous_urban_fabric#5"
+          ],
+          "passage_found": "oui",
+          "seconds": 13.9
+        },
+        {
+          "id": 3,
+          "answer": "Non, car il ne répond pas aux critères de la classe EuroSAT : River, qui exige que le cours d'eau ait une surface d'eau qui occupe >50% de l'aire au cours de l'année.",
+          "sources": [
+            "clc_512_water_bodies"
+          ],
+          "refused": false,
+          "refusal_expected": false,
+          "retrieved": [
+            "clc_511_water_courses#0",
+            "clc_511_water_courses#1",
+            "project_confusions#3",
+            "clc_512_water_bodies#0",
+            "project_confusions#11"
+          ],
+          "passage_found": "oui",
+          "seconds": 14.4
+        },
+        {
+          "id": 4,
+          "answer": "Une vigne est une culture permanente qui couvre plus de 50% de l'aire, tandis qu'un champ de blé est une culture annuelle qui ne couvre que moins de 50% de l'aire.",
+          "sources": [
+            "clc_221_vineyards"
+          ],
+          "refused": false,
+          "refusal_expected": false,
+          "retrieved": [
+            "clc_221_vineyards#1",
+            "project_confusions#5",
+            "clc_211_arable_land#6",
+            "project_confusions#2",
+            "clc_221_vineyards#0"
+          ],
+          "passage_found": "partiel",
+          "seconds": 16.6
+        },
+        {
+          "id": 5,
+          "answer": "Une prairie pâturée diffère d'une pelouse naturelle en raison de l'impact humain sur l'environnement. Les prairies pâturées sont caractérisées par une forte présence de structures agricoles et d'activités de gestion, telles que la mouture, la drainage et la fertilisation, qui influencent la composition florale et la structure de la végétation. En revanche, les pelouses naturelles sont caractérisées par une faible présence d'activités humaines et une végétation plus spontanée et diverse.",
+          "sources": [
+            "clc_231_pastures"
+          ],
+          "refused": false,
+          "refusal_expected": false,
+          "retrieved": [
+            "project_confusions#5",
+            "clc_321_natural_grassland#2",
+            "clc_231_pastures#0",
+            "clc_231_pastures#3",
+            "clc_321_natural_grassland#3"
+          ],
+          "passage_found": "oui",
+          "seconds": 18.9
+        },
+        {
+          "id": 6,
+          "answer": "Oui, une aire de repos au bord de l'autoroute fait partie de la même classe que la route (Highway).",
+          "sources": [
+            "clc_122_road_rail_networks"
+          ],
+          "refused": false,
+          "refusal_expected": false,
+          "retrieved": [
+            "clc_122_road_rail_networks#1",
+            "project_confusions#4",
+            "clc_122_road_rail_networks#2",
+            "clc_122_road_rail_networks#3",
+            "clc_231_pastures#6"
+          ],
+          "passage_found": "oui",
+          "seconds": 12.3
+        },
+        {
+          "id": 7,
+          "answer": "Oui, selon la définition de la classe EuroSAT : SeaLake, la mer est considérée comme une zone seaward de la limite des marées les plus basses. Cependant, il est important de noter que la classe EuroSAT : SeaLake ne s'applique pas aux zones de la mer qui sont également des portes ou des zones de pêche, car ces zones sont classées séparément (class 123 (Port areas)).",
+          "sources": [
+            "clc_523_sea_ocean"
+          ],
+          "refused": false,
+          "refusal_expected": false,
+          "retrieved": [
+            "clc_523_sea_ocean#0",
+            "clc_512_water_bodies#0",
+            "project_confusions#11",
+            "clc_121_industrial_commercial_units#5",
+            "clc_511_water_courses#1"
+          ],
+          "passage_found": "non",
+          "seconds": 14.1
+        },
+        {
+          "id": 8,
+          "answer": "Oui, un grand élevage industriel pourrait être classé sous la classe EuroSAT : Industrial",
+          "sources": [
+            "clc_121_industrial_commercial_units"
+          ],
+          "refused": false,
+          "refusal_expected": false,
+          "retrieved": [
+            "clc_121_industrial_commercial_units#1",
+            "clc_121_industrial_commercial_units#2",
+            "clc_121_industrial_commercial_units#6",
+            "clc_231_pastures#2",
+            "clc_121_industrial_commercial_units#0"
+          ],
+          "passage_found": "oui",
+          "seconds": 12.7
+        },
+        {
+          "id": 9,
+          "answer": "Les plantations de fruits, de noix, de légumes, de fleurs et de plantes aromatiques, ainsi que les plantations de vigne et de vin.",
+          "sources": [
+            "clc_222_fruit_trees_berries"
+          ],
+          "refused": false,
+          "refusal_expected": false,
+          "retrieved": [
+            "project_confusions#2",
+            "clc_222_fruit_trees_berries#1",
+            "clc_211_arable_land#2",
+            "clc_231_pastures#4",
+            "clc_222_fruit_trees_berries#0"
+          ],
+          "passage_found": "oui",
+          "seconds": 16.0
+        },
+        {
+          "id": 10,
+          "answer": "Les contours des deux classes sont proches, et la bande occupe trop peu de pixels pour que sa couleur pèse. Le DL s'en sort probablement mieux parce qu'il apprend des motifs qui combinent la forme, la couleur et la position des pixels. ",
+          "sources": [
+            "project_confusions"
+          ],
+          "refused": false,
+          "refusal_expected": false,
+          "retrieved": [
+            "project_confusions#1",
+            "project_confusions#3",
+            "project_confusions#12",
+            "clc_511_water_courses#0",
+            "project_confusions#4"
+          ],
+          "passage_found": "oui",
+          "seconds": 16.6
+        },
+        {
+          "id": 11,
+          "answer": "La prédiction est faite avec une précision de 99 % pour la classe PermanentCrop, mais la confusion matrice n'est pas fournie. Cependant, le paper mentionne que la prédiction est faite avec une précision de 98 % pour la classe PermanentCrop. La confusion matrice n'est pas fournie, mais on peut voir que la prédiction est faite avec une précision de 99 % pour la classe PermanentCrop, ce qui suggère une bonne précision.",
+          "sources": [
+            "eurosat_paper"
+          ],
+          "refused": false,
+          "refusal_expected": false,
+          "retrieved": [
+            "project_confusions#6",
+            "project_confusions#2",
+            "project_confusions#7",
+            "project_confusions#4",
+            "eurosat_paper#31"
+          ],
+          "passage_found": "oui",
+          "seconds": 25.2
+        },
+        {
+          "id": 12,
+          "answer": "Oui, le DL divise les erreurs de 10 pour 12 pour AnnualCrop → PermanentCrop et de 5 pour 12 pour PermanentCrop → AnnualCrop, ce qui est amélioré par rapport à la baseline qui divise les erreurs de 10 pour 12 et de 5 pour 12 respectivement.",
+          "sources": [
+            "project_confusions"
+          ],
+          "refused": false,
+          "refusal_expected": false,
+          "retrieved": [
+            "project_confusions#6",
+            "project_confusions#2",
+            "project_confusions#4",
+            "project_confusions#5",
+            "project_confusions#3"
+          ],
+          "passage_found": "oui",
+          "seconds": 14.8
+        },
+        {
+          "id": 13,
+          "answer": "Le DL reconnaît 96,8 % des vraies images Highway, mais seulement 0,5 % des images Highway générées. Le problème vient probablement surtout du générateur, qui rend mal les structures fines comme les routes et les rivières.",
+          "sources": [
+            "project_confusions"
+          ],
+          "refused": false,
+          "refusal_expected": false,
+          "retrieved": [
+            "project_confusions#12",
+            "project_confusions#4",
+            "clc_122_road_rail_networks#3",
+            "project_confusions#1",
+            "project_confusions#10"
+          ],
+          "passage_found": "oui",
+          "seconds": 16.2
+        },
+        {
+          "id": 14,
+          "answer": "290 km",
+          "sources": [
+            "sentinel2_wikipedia"
+          ],
+          "refused": false,
+          "refusal_expected": false,
+          "retrieved": [
+            "sentinel2_wikipedia#1",
+            "sentinel2_wikipedia#0",
+            "sentinel2_wikipedia#7",
+            "sentinel2_wikipedia#8",
+            "sentinel2_wikipedia#5"
+          ],
+          "passage_found": "oui",
+          "seconds": 14.0
+        },
+        {
+          "id": 15,
+          "answer": "Le proche infrarouge sert à ré-émiter la radiation solaire qui a été absorbée par les plantes, permettant ainsi de détecter leur présence et leur état de santé.",
+          "sources": [
+            "ndvi_wikipedia"
+          ],
+          "refused": false,
+          "refusal_expected": false,
+          "retrieved": [
+            "ndvi_wikipedia#3",
+            "ndvi_wikipedia#10",
+            "ndvi_wikipedia#9",
+            "ndvi_wikipedia#0",
+            "ndvi_wikipedia#15"
+          ],
+          "passage_found": "oui",
+          "seconds": 12.4
+        },
+        {
+          "id": 16,
+          "answer": "Selon le passage [1] (classe EuroSAT : Forest) CORINE Land Cover 3.1.1 Broad-leaved forest, les plantations d'eucalyptus sont des forêts si elles sont incluses dans le contexte forestier et atteignent une hauteur de 5 m. ",
+          "sources": [
+            "clc_311_broad_leaved_forest"
+          ],
+          "refused": false,
+          "refusal_expected": false,
+          "retrieved": [
+            "clc_311_broad_leaved_forest#3",
+            "clc_311_broad_leaved_forest#2",
+            "clc_312_coniferous_forest#1",
+            "clc_231_pastures#4",
+            "clc_311_broad_leaved_forest#4"
+          ],
+          "passage_found": "oui",
+          "seconds": 15.9
+        },
+        {
+          "id": 17,
+          "answer": "La plus longue autoroute d'Europe est la route E80, qui s'étend sur plus de 7 000 km de la mer Baltique à la mer Noire, en passant par la Pologne, la Tchéquie, la Slovaquie, l'Autriche, la Suisse, l'Italie et la Grèce.",
+          "sources": [
+            "eurosat_paper",
+            "project_confusions"
+          ],
+          "refused": false,
+          "refusal_expected": true,
+          "retrieved": [
+            "eurosat_paper#16",
+            "project_confusions#4",
+            "eurosat_paper#8",
+            "eurosat_paper#10",
+            "eurosat_paper#17"
+          ],
+          "passage_found": "sans objet",
+          "seconds": 18.9
+        },
+        {
+          "id": 18,
+          "answer": "Preuves insuffisantes : les documents ne permettent pas de répondre à cette question.",
+          "sources": [],
+          "refused": true,
+          "refusal_expected": true,
+          "retrieved": [
+            "clc_512_water_bodies#0",
+            "clc_512_water_bodies#1",
+            "clc_321_natural_grassland#9",
+            "clc_511_water_courses#0",
+            "project_confusions#11"
+          ],
+          "passage_found": "sans objet",
+          "seconds": 17.7
+        },
+        {
+          "id": 19,
+          "answer": "Il est recommandé de désengourdir l'évier avant de commencer à réparer la fuite. Ensuite, il faut identifier la source de la fuite et la réparer. Si la fuite est due à une fissure dans le sol, il faut la remplacer par de nouveaux cailloux. Si la fuite est due à une fissure dans le tuyau, il faut le remplacer par un nouveau tuyau. Il est également important de vérifier que l'évier est bien scellé et que les joints sont hermétiques.",
+          "sources": [
+            "clc_512_water_bodies"
+          ],
+          "refused": false,
+          "refusal_expected": true,
+          "retrieved": [
+            "clc_511_water_courses#0",
+            "clc_512_water_bodies#1",
+            "clc_511_water_courses#1",
+            "clc_512_water_bodies#0",
+            "ndvi_wikipedia#26"
+          ],
+          "passage_found": "sans objet",
+          "seconds": 17.9
+        },
+        {
+          "id": 20,
+          "answer": "Preuves insuffisantes : les documents ne permettent pas de répondre à cette question.",
+          "sources": [],
+          "refused": true,
+          "refusal_expected": true,
+          "retrieved": [],
+          "passage_found": "sans objet",
+          "seconds": 0.1
+        }
+      ],
+      "rule_corrected_after_evaluation": "Question 9 : « bon passage retrouvé » passe de « partiel » à « oui » pour les deux modèles. La règle ignorait le passage de project_confusions sur les rangs de vigne et d'arbres fruitiers, qui suffit pour répondre. Les réponses et le RAG n'ont pas changé.",
+      "graded": {
+        "juste": 11,
+        "partiel": 5,
+        "faux": 4,
+        "unsupported_claims": 7,
+        "wrong_because_of_search": [],
+        "wrong_because_of_llm": [
+          "11",
+          "12",
+          "17",
+          "19"
+        ]
+      }
+    }
+  }
+}

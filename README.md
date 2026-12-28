@@ -19,7 +19,7 @@ L'assistant permet de :
 | Classifieur DL | PyTorch, torchvision |
 | Modèle génératif | PyTorch (VAE, GAN ou diffusion) |
 | LLM et embeddings | Ollama (en local) |
-| RAG et orchestration | LangChain, Chroma ou FAISS |
+| RAG et orchestration | LangChain, Chroma |
 | Interface | Gradio |
 
 ## Arborescence
@@ -78,8 +78,9 @@ pytest
 1. Installer Ollama : https://ollama.com/download
 2. Récupérer les modèles choisis dans `configs/default.yaml` (`rag.llm_model`, `rag.embedding_model`) :
    ```bash
-   ollama pull <modèle-llm>
-   ollama pull <modèle-embeddings>
+   ollama pull qwen2.5:3b     # LLM, 1,9 Go
+   ollama pull bge-m3         # embeddings, 1,2 Go
+   ollama pull llama3.2:3b    # seulement pour refaire l'évaluation, 2 Go
    ```
 3. Vérifier que le serveur répond : `ollama list`.
 
@@ -100,7 +101,9 @@ La graine et les hyperparamètres sont lus dans `configs/default.yaml`.
 | Entraîner le modèle génératif (GAN conditionnel, `--resume` après interruption) | `python -m src.generative.train` |
 | Évaluer les images générées avec les classifieurs (SVM + ResNet18) | `python -m src.generative.evaluate` |
 | Générer des images à partir d'un texte | `python -m src.generative.generate "une forêt" --n 8` |
-| Construire la base vectorielle et évaluer le RAG | _à compléter_ |
+| Construire la base vectorielle du RAG (Ollama lancé, écrit `chroma_db/`) | `python -m src.rag.ingest` |
+| Évaluer le RAG sur la grille (écrit `reports/metrics/rag.json` et le tableau à noter) | `python -m src.rag.evaluate` |
+| Calculer les scores du RAG après la notation à la main | `python -m src.rag.evaluate --score` |
 
 Détails, choix et résultats du modèle génératif : [`docs/generative.md`](docs/generative.md).
 
@@ -130,6 +133,37 @@ Détails, choix et résultats du modèle génératif : [`docs/generative.md`](do
   loaders = build_dataloaders(load_config())  # {"train": ..., "val": ..., "test": ...}
   ```
 
+### RAG
+
+L'assistant répond aux questions à partir des documents de `knowledge_base/raw/` et cite ses sources.
+
+1. **Ingestion** (`src/rag/ingest.py`) : les documents sont découpés en passages de 1 000 caractères
+   qui gardent leurs titres, puis enregistrés dans Chroma avec les embeddings `bge-m3`. L'article
+   EuroSAT est téléchargé pour un usage local et n'est pas versionné ; sans connexion, il est ignoré.
+2. **Recherche** (`src/rag/retriever.py`) : les 3 passages les plus proches de la question, à laquelle
+   on ajoute la classe prédite s'il y en a une. Sous une similarité de 0,40, la question est refusée
+   sans appeler le LLM.
+3. **Réponse** (`src/rag/chain.py`) : `qwen2.5:3b` répond en deux ou trois phrases et indique les
+   passages utilisés. Une réponse sans passage valide devient un refus.
+
+Relancer `python -m src.rag.ingest` après toute modification de `knowledge_base/raw/`. La base
+`chroma_db/` n'est pas versionnée : sans elle, l'application ne peut pas charger le RAG.
+
+**Évaluation** : 20 questions (`knowledge_base/rag_questions.json`), notées à la main.
+
+| | qwen2.5:3b, 3 passages (retenu) | llama3.2:3b, 5 passages |
+|---|---|---|
+| Réponses justes / partielles / fausses | 11 / 5 / 4 | 11 / 5 / 4 |
+| Bon passage retrouvé en entier (16 questions) | 12 | 14 |
+| Refus corrects (4 questions sans réponse) | 3 | 2 |
+| Refus à tort (16 questions) | 1 | 0 |
+| Réponses avec une affirmation non étayée | 7 | 7 |
+| Erreurs de recherche / du LLM | 1 / 3 | 0 / 4 |
+| Latence médiane, sans GPU | 10,6 s | 15,4 s |
+
+Définitions, limites et détail des réponses : `reports/metrics/rag.json`. Pour refaire l'évaluation,
+déplacer d'abord `reports/metrics/rag_grading.csv`, qui contient les notes.
+
 ### Poids des modèles
 
 Les poids ne sont pas versionnés dans Git. Lien de téléchargement (`dl_best.pt`, v1 ResNet18) : https://github.com/Abbasrx77/Advanced-DL-Project/releases/download/v1-dl/dl_best.pt . Placer le fichier dans `models/dl_best.pt`.
@@ -151,4 +185,10 @@ python -m src.app.app
   Licence : MIT (dépôt officiel https://github.com/phelber/EuroSAT) ; images issues de
   Sentinel-2 (programme Copernicus, accès libre).
 - **Base de connaissances** : voir `knowledge_base/sources.md`.
-- **Modèles pré-entraînés et LLM** : `torchvision` `ResNet18` (`ResNet18_Weights.DEFAULT`, poids pré-entraînés ImageNet, licence Apache-2.0) ; LLM et embeddings : _à compléter_.
+- **Modèles pré-entraînés** : `torchvision` `ResNet18` (`ResNet18_Weights.DEFAULT`, poids pré-entraînés ImageNet, licence Apache-2.0).
+- **Modèles du RAG** (téléchargés par Ollama, non redistribués dans ce dépôt) :
+  - `bge-m3` (embeddings) : licence MIT (https://huggingface.co/BAAI/bge-m3).
+  - `qwen2.5:3b` (LLM retenu) : Qwen Research License, usage **non commercial** uniquement
+    (https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/blob/main/LICENSE).
+  - `llama3.2:3b` (LLM comparé dans l'évaluation) : Llama 3.2 Community License
+    (https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/LICENSE).

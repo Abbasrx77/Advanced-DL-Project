@@ -74,6 +74,21 @@ generative:
     seed: 0
 
 rag:
-  llm_model: "<à choisir>"
-  embedding_model: "<à choisir>"
-  vector_store: "<à choisir>"  # chroma | faiss
+  # Deux configurations comparées (reports/metrics/rag.json) : même exactitude (11 réponses justes
+  # sur 20), celle-ci a la latence la plus basse.
+  llm_model: qwen2.5:3b
+  top_k: 3                    # nombre de passages donnés au LLM
+  candidates:                 # configurations comparées par src/rag/evaluate.py
+    - {llm_model: "qwen2.5:3b", top_k: 3}
+    - {llm_model: "llama3.2:3b", top_k: 5}
+  embedding_model: bge-m3     # multilingue : questions en français, documents en anglais
+  min_similarity: 0.40        # en dessous, question hors sujet : le LLM n'est pas appelé
+  temperature: 0              # réponses les plus stables possible, sans être toujours identiques
+  num_ctx: 4096               # contexte du LLM ; trop petit, Ollama tronque le prompt sans prévenir
+  max_answer_chars: 500       # environ trois phrases ; coupe une liste répétée sans fin
+  max_answer_tokens: 300
+  keep_alive: 7200            # secondes : les modèles restent en mémoire 2 h après chaque question
+  chroma_dir: chroma_db/      # base vectorielle, ignorée par Git
+  chunk_size: 1000            # en caractères
+  chunk_overlap: 150
+  paper_url: https://arxiv.org/pdf/1709.00029   # article EuroSAT, usage local seulement

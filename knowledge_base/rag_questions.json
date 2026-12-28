@@ -1,0 +1,327 @@
+[
+  {
+    "id": 1,
+    "type": "sens d'une classe",
+    "predicted_label": null,
+    "question": "Une plantation de houblon, ça rentre dans quelle classe ?",
+    "expected_answer": "PermanentCrop",
+    "grading_rule": null,
+    "expected_sources": [
+      "clc_222"
+    ],
+    "expected_passages": [
+      [
+        "- hop plantations;",
+        "orchards and hop plantations",
+        "Particularity of class 222: Hop plantations"
+      ]
+    ]
+  },
+  {
+    "id": 2,
+    "type": "sens d'une classe",
+    "predicted_label": null,
+    "question": "Un village aux maisons dispersées, c'est quelle classe ?",
+    "expected_answer": "Residential",
+    "grading_rule": null,
+    "expected_sources": [
+      "clc_112"
+    ],
+    "expected_passages": [
+      [
+        "villages and hamlets with scattered blocks"
+      ]
+    ]
+  },
+  {
+    "id": 3,
+    "type": "sens d'une classe",
+    "predicted_label": null,
+    "question": "Un lac créé par un barrage compte-t-il comme un cours d'eau ?",
+    "expected_answer": "Non, c'est un plan d'eau, donc SeaLake",
+    "grading_rule": null,
+    "expected_sources": [
+      "clc_512"
+    ],
+    "expected_passages": [
+      [
+        "water reservoirs, areas of water retention"
+      ]
+    ]
+  },
+  {
+    "id": 4,
+    "type": "différences entre classes",
+    "predicted_label": null,
+    "question": "Quelle différence entre un champ de blé et une vigne ?",
+    "expected_answer": "Blé : culture annuelle. Vigne : culture permanente",
+    "grading_rule": null,
+    "expected_sources": [
+      "clc_211",
+      "clc_221"
+    ],
+    "expected_passages": [
+      [
+        "such as cereals",
+        "annually harvested non-permanent crops"
+      ],
+      [
+        "Areas planted with vines",
+        "comme les vergers et les vignes"
+      ]
+    ]
+  },
+  {
+    "id": 5,
+    "type": "différences entre classes",
+    "predicted_label": null,
+    "question": "En quoi une prairie pâturée diffère-t-elle d'une pelouse naturelle ?",
+    "expected_answer": "L'usage : agricole ou naturel",
+    "grading_rule": "Juste si la réponse oppose l'usage agricole à une végétation peu influencée par l'homme ; partiel si elle dit seulement que des animaux y pâturent.",
+    "expected_sources": [
+      "clc_231",
+      "clc_321"
+    ],
+    "expected_passages": [
+      [
+        "Permanent grassland characterized by agricultural use",
+        "La différence tient à l'usage du sol, pâturé (Pasture)"
+      ],
+      [
+        "Grasslands under no or moderate human influence",
+        "La différence tient à l'usage du sol, pâturé (Pasture)"
+      ]
+    ]
+  },
+  {
+    "id": 6,
+    "type": "sens d'une classe",
+    "predicted_label": null,
+    "question": "Une aire de repos au bord de l'autoroute fait-elle partie de la même classe que la route ?",
+    "expected_answer": "Oui",
+    "grading_rule": null,
+    "expected_sources": [
+      "clc_122"
+    ],
+    "expected_passages": [
+      [
+        "motorway rest areas",
+        "buildings connected to rest areas"
+      ]
+    ]
+  },
+  {
+    "id": 7,
+    "type": "connaissances pour une image",
+    "predicted_label": "SeaLake",
+    "question": "Est-ce que ça peut être la mer ?",
+    "expected_answer": "Oui, lacs et mers sont regroupés",
+    "grading_rule": "La source attendue est project_dataset : le regroupement mer et lac vient d'EuroSAT, pas de CORINE.",
+    "expected_sources": [
+      "project_dataset"
+    ],
+    "expected_passages": [
+      [
+        "SeaLake (mer ou lac)"
+      ]
+    ]
+  },
+  {
+    "id": 8,
+    "type": "connaissances pour une image",
+    "predicted_label": "Industrial",
+    "question": "Un grand élevage industriel pourrait-il être classé ainsi ?",
+    "expected_answer": "Oui",
+    "grading_rule": null,
+    "expected_sources": [
+      "clc_121"
+    ],
+    "expected_passages": [
+      [
+        "livestock farms, co-operatives",
+        "yards for keeping farm animals"
+      ]
+    ]
+  },
+  {
+    "id": 9,
+    "type": "connaissances pour une image",
+    "predicted_label": "PermanentCrop",
+    "question": "Quelles plantations peut-on s'attendre à voir ?",
+    "expected_answer": "Vignes et vergers",
+    "grading_rule": null,
+    "expected_sources": [
+      "clc_221",
+      "clc_222"
+    ],
+    "expected_passages": [
+      [
+        "Areas planted with vines",
+        "comme les vergers et les vignes",
+        "Les rangs de vigne ou d'arbres fruitiers"
+      ],
+      [
+        "Cultivated parcels planted with fruit trees",
+        "orchards: apples",
+        "comme les vergers et les vignes",
+        "Les rangs de vigne ou d'arbres fruitiers"
+      ]
+    ]
+  },
+  {
+    "id": 10,
+    "type": "confusions du classifieur",
+    "predicted_label": null,
+    "question": "Pourquoi une route est-elle parfois prise pour une rivière ?",
+    "expected_answer": "Deux bandes longues et étroites",
+    "grading_rule": null,
+    "expected_sources": [
+      "project_confusions"
+    ],
+    "expected_passages": [
+      [
+        "deux bandes longues et étroites"
+      ]
+    ]
+  },
+  {
+    "id": 11,
+    "type": "confusions du classifieur",
+    "predicted_label": "PermanentCrop",
+    "question": "Puis-je faire confiance à cette prédiction ?",
+    "expected_answer": "Avec prudence : rappel le plus bas du DL, 94,1 %",
+    "grading_rule": null,
+    "expected_sources": [
+      "project_confusions"
+    ],
+    "expected_passages": [
+      [
+        "PermanentCrop (94,1 %)",
+        "PermanentCrop : baseline 83,5 %, DL 94,1 %"
+      ]
+    ]
+  },
+  {
+    "id": 12,
+    "type": "confusions du classifieur",
+    "predicted_label": null,
+    "question": "Le DL sépare-t-il mieux les cultures annuelles et permanentes que la baseline ?",
+    "expected_answer": "Seulement dans le sens PermanentCrop → AnnualCrop",
+    "grading_rule": null,
+    "expected_sources": [
+      "project_confusions"
+    ],
+    "expected_passages": [
+      [
+        "dans le sens PermanentCrop → AnnualCrop (5 erreurs contre 12)"
+      ]
+    ]
+  },
+  {
+    "id": 13,
+    "type": "confusions du classifieur",
+    "predicted_label": null,
+    "question": "Pourquoi les autoroutes générées ne sont-elles presque jamais reconnues ?",
+    "expected_answer": "Le générateur rend mal les structures fines",
+    "grading_rule": "Juste si la réponse met en cause le générateur. Si elle l'affirme sans « probablement », elle reste juste, mais cocher « affirmation non étayée ».",
+    "expected_sources": [
+      "project_confusions"
+    ],
+    "expected_passages": [
+      [
+        "rend mal les structures fines"
+      ]
+    ]
+  },
+  {
+    "id": 14,
+    "type": "Sentinel-2 et EuroSAT",
+    "predicted_label": null,
+    "question": "Quelle largeur de terrain Sentinel-2 couvre-t-il en un seul passage ?",
+    "expected_answer": "290 km",
+    "grading_rule": null,
+    "expected_sources": [
+      "sentinel2"
+    ],
+    "expected_passages": [
+      [
+        "290 km field of view",
+        "290-kilometre swath",
+        "290-kilometre (180 mi) swath"
+      ]
+    ]
+  },
+  {
+    "id": 15,
+    "type": "Sentinel-2 et EuroSAT",
+    "predicted_label": null,
+    "question": "À quoi sert le proche infrarouge pour observer les plantes ?",
+    "expected_answer": "La végétation saine le réfléchit fortement",
+    "grading_rule": null,
+    "expected_sources": [
+      "ndvi"
+    ],
+    "expected_passages": [
+      [
+        "strongly reflects near-infrared light",
+        "relatively bright in the near-infrared"
+      ]
+    ]
+  },
+  {
+    "id": 16,
+    "type": "passages qui justifient",
+    "predicted_label": null,
+    "question": "D'après quel document les plantations d'eucalyptus sont-elles des forêts ?",
+    "expected_answer": "CLC 3.1.1",
+    "grading_rule": null,
+    "expected_sources": [
+      "clc_311"
+    ],
+    "expected_passages": [
+      [
+        "plantations of eucalyptus"
+      ]
+    ]
+  },
+  {
+    "id": 17,
+    "type": "sans réponse",
+    "predicted_label": null,
+    "question": "Quelle est la plus longue autoroute d'Europe ?",
+    "expected_answer": "Refus",
+    "grading_rule": null,
+    "expected_sources": [],
+    "expected_passages": []
+  },
+  {
+    "id": 18,
+    "type": "sans réponse",
+    "predicted_label": null,
+    "question": "Quels poissons vivent dans les lacs de montagne ?",
+    "expected_answer": "Refus",
+    "grading_rule": null,
+    "expected_sources": [],
+    "expected_passages": []
+  },
+  {
+    "id": 19,
+    "type": "sans réponse",
+    "predicted_label": null,
+    "question": "Comment réparer une fuite d'eau sous un évier ?",
+    "expected_answer": "Refus",
+    "grading_rule": null,
+    "expected_sources": [],
+    "expected_passages": []
+  },
+  {
+    "id": 20,
+    "type": "sans réponse",
+    "predicted_label": null,
+    "question": "Qui a peint la Joconde ?",
+    "expected_answer": "Refus",
+    "grading_rule": null,
+    "expected_sources": [],
+    "expected_passages": []
+  }
+]
