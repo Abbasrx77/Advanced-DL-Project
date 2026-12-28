@@ -43,6 +43,12 @@ def test_chunks_have_a_bounded_size_and_unique_ids(chunks):
     assert len({c.metadata["chunk_id"] for c in chunks}) == len(chunks)
 
 
+def test_no_chunk_contains_only_titles(chunks):
+    for chunk in chunks:
+        lines = chunk.page_content.splitlines()[1:]  # the first line is the document title
+        assert any(line.strip() and not line.startswith("## ") for line in lines)
+
+
 def test_ndvi_formula_stays_with_its_explanation(chunks):
     found = [c.page_content for c in chunks if "NDVI = (NIR − Red) / (NIR + Red)" in c.page_content]
     assert found

@@ -117,6 +117,8 @@ def split_documents(documents: list[Document], config: dict[str, Any]) -> list[D
                 text = f"{section}\n{text}"
             titles = re.findall(r"^## .*", text, flags=re.MULTILINE)
             section = titles[-1] if titles else section
+            if all(line.startswith("## ") or not line.strip() for line in text.splitlines()):
+                continue  # a title alone answers nothing, and the next chunk repeats it
             metadata = {**document.metadata, "chunk_id": f"{document.metadata['source']}#{i}"}
             content = f"{document.metadata['title']}\n{text}"
             chunks.append(Document(page_content=content, metadata=metadata))
