@@ -74,8 +74,8 @@ generative:
     seed: 0
 
 rag:
-  # LLM choisi avec la grille d'évaluation (reports/metrics/rag.json) : 11 réponses justes sur 20
-  # comme llama3.2:3b, mais plus rapide et 3 refus corrects sur 4 au lieu de 2.
+  # Deux configurations comparées (reports/metrics/rag.json) : même exactitude (11 réponses justes
+  # sur 20), celle-ci a la latence la plus basse.
   llm_model: qwen2.5:3b
   top_k: 3                    # nombre de passages donnés au LLM
   candidates:                 # configurations comparées par src/rag/evaluate.py
