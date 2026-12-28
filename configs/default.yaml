@@ -78,6 +78,10 @@ rag:
   llm_model: qwen2.5:3b
   top_k: 3                    # nombre de passages donnés au LLM
   embedding_model: bge-m3     # multilingue : questions en français, documents en anglais
+  min_similarity: 0.40        # en dessous, question hors sujet : le LLM n'est pas appelé
+  temperature: 0              # réponses reproductibles
+  num_ctx: 4096               # contexte du LLM ; trop petit, Ollama tronque le prompt sans prévenir
+  max_answer_tokens: 300
   chroma_dir: chroma_db/      # base vectorielle, ignorée par Git
   chunk_size: 1000            # en caractères
   chunk_overlap: 150

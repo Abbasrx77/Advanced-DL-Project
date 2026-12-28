@@ -123,18 +123,18 @@ def split_documents(documents: list[Document], config: dict[str, Any]) -> list[D
     return chunks
 
 
-def open_vector_store(config: dict[str, Any]) -> Chroma:
+def open_vector_store(config: dict[str, Any], check_model: bool = False) -> Chroma:
     """Open the Chroma collection stored on disk (created empty if it does not exist).
 
     Args:
         config: Project configuration.
+        check_model: Fail immediately if Ollama is stopped or the model is not installed.
 
     Returns:
         The vector store, used by both the ingestion and the retriever.
     """
-    # Fails here, with a clear message, if Ollama is stopped or the model is not installed.
     embeddings = OllamaEmbeddings(
-        model=config["rag"]["embedding_model"], validate_model_on_init=True
+        model=config["rag"]["embedding_model"], validate_model_on_init=check_model
     )
     return Chroma(
         collection_name=COLLECTION,
@@ -155,7 +155,7 @@ def build_vector_store(chunks: list[Document], config: dict[str, Any]) -> Path:
     Returns:
         Path to the persisted vector store.
     """
-    store = open_vector_store(config)
+    store = open_vector_store(config, check_model=True)  # before deleting the previous store
     store.reset_collection()  # start from scratch: no duplicates, no deleted document left
     store.add_documents(chunks, ids=[chunk.metadata["chunk_id"] for chunk in chunks])
     return PROJECT_ROOT / config["rag"]["chroma_dir"]
