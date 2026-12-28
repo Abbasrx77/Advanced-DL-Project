@@ -1,0 +1,473 @@
+{
+  "min_similarity": 0.4,
+  "candidates": {
+    "qwen2.5:3b": 3,
+    "llama3.2:3b": 5
+  },
+  "questions": [
+    {
+      "group": "in_documents",
+      "question": "Qu'est-ce qu'un tissu urbain discontinu ?",
+      "label": null,
+      "similarity": 0.655,
+      "similarity_with_label": 0.655,
+      "qwen2.5:3b": {
+        "expected": true,
+        "seconds": 15.7,
+        "sources": [
+          "clc_112_discontinuous_urban_fabric"
+        ],
+        "answer": "Le tissu urbain discontinu est attribué lorsqu'il existe des structures urbaines et des réseaux de transport associés à des zones végétalisées et des surfaces nus, occupant des surfaces discontinues dans un motif spatial. Les caractéristiques imperméables comme les bâtiments, les routes et les surfaces artificiellement revêtues varient de 30 à 80 % de couverture terrestre."
+      },
+      "llama3.2:3b": {
+        "expected": true,
+        "seconds": 19.3,
+        "sources": [
+          "clc_112_discontinuous_urban_fabric"
+        ],
+        "answer": "Un tissu urbain discontinu est un ensemble d'urbanités et de réseaux de transport associés à des zones végétées et des surfaces nus, présent et occupant des surfaces importantes dans un modèle spatial discontinu. Les caractéristiques imperméables comme les bâtiments, les routes et les zones superficielles couvrent entre 30 et 80 % de la couverture du sol."
+      }
+    },
+    {
+      "group": "in_documents",
+      "question": "Les oliviers font-ils partie des vergers ?",
+      "label": null,
+      "similarity": 0.508,
+      "similarity_with_label": 0.508,
+      "qwen2.5:3b": {
+        "expected": true,
+        "seconds": 11.8,
+        "sources": [
+          "clc_222_fruit_trees_berries"
+        ],
+        "answer": "Non, les oliviers ne font pas partie des vergers selon la classification CORINE Land Cover 2.2.2 Fruit tree and berry plantations. Les oliviers sont classés dans la catégorie 223 (Olive groves)."
+      },
+      "llama3.2:3b": {
+        "expected": true,
+        "seconds": 14.6,
+        "sources": [
+          "clc_222_fruit_trees_berries"
+        ],
+        "answer": "Non, les oliviers font partie des olive groves (class 223 (Olive groves)) et non des vergers (class 2.2.2 Fruit tree and berry plantations)."
+      }
+    },
+    {
+      "group": "in_documents",
+      "question": "Une ligne de chemin de fer est-elle classée avec les routes ?",
+      "label": null,
+      "similarity": 0.602,
+      "similarity_with_label": 0.602,
+      "qwen2.5:3b": {
+        "expected": true,
+        "seconds": 9.8,
+        "sources": [
+          "clc_122_road_rail_networks"
+        ],
+        "answer": "Non, une ligne de chemin de fer n'est pas classée avec les routes dans la classification EuroSAT. Les lignes de chemin de fer sont classées dans la catégorie spécifique de 'railways' (classe EuroSAT : Highway) CORINE Land Cover 1.2.2 Road and rail networks and associated land"
+      },
+      "llama3.2:3b": {
+        "expected": true,
+        "seconds": 12.9,
+        "sources": [
+          "clc_122_road_rail_networks"
+        ],
+        "answer": "Oui, selon la classe EuroSAT : Highway, les lignes de chemin de fer sont incluses dans cette classe, ainsi que les voies ferrées, les halles, les aires de service et les entrepôts, ainsi que les zones végétalisées associées aux réseaux de transport."
+      }
+    },
+    {
+      "group": "in_documents",
+      "question": "Que deviennent les terres agricoles abandonnées depuis plus de trois ans ?",
+      "label": null,
+      "similarity": 0.543,
+      "similarity_with_label": 0.543,
+      "qwen2.5:3b": {
+        "expected": true,
+        "seconds": 12.2,
+        "sources": [
+          "clc_231_pastures"
+        ],
+        "answer": "Les terres agricoles abandonnées depuis plus de trois ans sont classées comme 'Pastures, meadows and other permanent grasslands under agricultural use' (classe EuroSAT : Pasture) dans le CORINE Land Cover 2.3.1. Elles sont considérées comme étant en processus de succession par la végétation herbacée."
+      },
+      "llama3.2:3b": {
+        "expected": true,
+        "seconds": 15.0,
+        "sources": [
+          "clc_231_pastures",
+          "clc_211_arable_land"
+        ],
+        "answer": "Elles sont classées sous la classe EuroSAT : Pasture (class 231 (Pastures)) ou sous la classe EuroSAT : Sclerophyllous vegetation (class 324 (Transitional woodland/shrub)) si elles sont en cours de succession par une vegetation herbacée."
+      }
+    },
+    {
+      "group": "in_documents",
+      "question": "À quelle altitude orbite Sentinel-2 ?",
+      "label": null,
+      "similarity": 0.701,
+      "similarity_with_label": 0.701,
+      "qwen2.5:3b": {
+        "expected": true,
+        "seconds": 11.9,
+        "sources": [
+          "sentinel2_wikipedia"
+        ],
+        "answer": "Sentinel-2 orbite à une altitude de 424.4 nautiques miles (2,579,000 pieds; 786,000 m; 488,400 pieds), selon le passage [1] de la documentation Sentinel-2."
+      },
+      "llama3.2:3b": {
+        "expected": true,
+        "seconds": 15.6,
+        "sources": [
+          "sentinel2_wikipedia"
+        ],
+        "answer": "Sentinel-2 orbite à une altitude de 424.4 nautical miles (786.0 km; 488.4 mi) au-dessus de la surface de la Terre."
+      }
+    },
+    {
+      "group": "in_documents",
+      "question": "c'est quoi le ndvi",
+      "label": null,
+      "similarity": 0.575,
+      "similarity_with_label": 0.575,
+      "qwen2.5:3b": {
+        "expected": true,
+        "seconds": 16.6,
+        "sources": [
+          "ndvi_wikipedia"
+        ],
+        "answer": "Le Normalized Difference Vegetation Index (NDVI) est un indicateur métrique largement utilisé pour quantifier la santé et la densité de la végétation en utilisant des données sensorielles. Il est calculé à partir de données spectrométriques à deux bandes spécifiques : rouge et infrarouge proche. Le NDVI varie entre -1 et +1, avec des valeurs proches de zéro indiquant peu ou pas de végétation, des valeurs négatives associées à des surfaces non terrestres ou de l'eau, et des valeurs plus élevées correspondant à une végétation saine et dense."
+      },
+      "llama3.2:3b": {
+        "expected": true,
+        "seconds": 15.6,
+        "sources": [
+          "ndvi_wikipedia"
+        ],
+        "answer": "Le NDVI est un indicateur normalisé de la différence entre la réflexion infrarouge et rouge des spectres spectrométriques, calculé à partir des données de deux bandes spécifiques : le rouge et le proche infrarouge. Il est utilisé pour quantifier la santé et la densité de la végétation à partir des données de satellites."
+      }
+    },
+    {
+      "group": "about_predicted_class",
+      "question": "Que représente cette classe ?",
+      "label": "Forest",
+      "similarity": 0.493,
+      "similarity_with_label": 0.568,
+      "qwen2.5:3b": {
+        "expected": true,
+        "seconds": 18.1,
+        "sources": [
+          "clc_312_coniferous_forest",
+          "clc_311_broad_leaved_forest"
+        ],
+        "answer": "Cette classe représente des forêts composées principalement de pins, avec une couverture de troncs supérieure à 30% et une densité de troncs supérieure à 75%. Les forêts peuvent être naturelles ou artificielles, comprenant divers types de bois, comme les chênes, les châtaigniers, les bouleaux, les érables, les noisetiers, les bouleaux, les chênes, les bouleaux, les bouleaux, les olives, les carobs, les palmiers, les buissons d'holly, les tamaris, les matorrales arbustifs avec des arbres sclérophytes, les noix et les noix de cajou utilisés dans le contexte des forêts."
+      },
+      "llama3.2:3b": {
+        "expected": true,
+        "seconds": 10.8,
+        "sources": [
+          "clc_312_coniferous_forest"
+        ],
+        "answer": "Vegetation formation composed principally of trees, including shrub and bush understorey, where coniferous species predominate."
+      }
+    },
+    {
+      "group": "about_predicted_class",
+      "question": "Que représente cette classe ?",
+      "label": "HerbaceousVegetation",
+      "similarity": 0.493,
+      "similarity_with_label": 0.638,
+      "qwen2.5:3b": {
+        "expected": true,
+        "seconds": 9.2,
+        "sources": [
+          "clc_321_natural_grassland"
+        ],
+        "answer": "Cette classe représente des végétations herbacées avec plus de 50% de couverture, dominées par des herbes, et avec des arbustes dispersés occupant moins de 30% de l'espace."
+      },
+      "llama3.2:3b": {
+        "expected": true,
+        "seconds": 14.0,
+        "sources": [
+          "clc_231_pastures"
+        ],
+        "answer": "Cette classe représente les prairies et les pâturages, qui incluent des herbacées, des arbustes et des arbres, mais pas les forêts."
+      }
+    },
+    {
+      "group": "about_predicted_class",
+      "question": "Qu'est-ce qu'on voit sur cette image ?",
+      "label": "Pasture",
+      "similarity": 0.493,
+      "similarity_with_label": 0.594,
+      "qwen2.5:3b": {
+        "expected": true,
+        "seconds": 15.4,
+        "sources": [
+          "clc_231_pastures"
+        ],
+        "answer": "Sur cette image, on voit des parcelles de pasteur, des parcelles de prairies permanentes utilisées pour la culture, avec des infrastructures agricoles telles que des enclos, des écuries, des endroits d'eau, des boîtes à boire, et des mesures agricoles comme la mouture, la drainage, la fabrication de foin, la semis, l'engraissement, la nettoyage des buissons, ainsi que des signes de l'utilisation régulière comme des parcelles régulières et des chemins de bétail."
+      },
+      "llama3.2:3b": {
+        "expected": true,
+        "seconds": 12.6,
+        "sources": [
+          "clc_231_pastures"
+        ],
+        "answer": "Des parcelles de prairie avec des infrastructures agricoles telles que des murs, des abreuves et des routes, et des signes de présence humaine tels que des animaux et des machines agricoles."
+      }
+    },
+    {
+      "group": "about_predicted_class",
+      "question": "À quoi reconnaît-on ce type de terrain ?",
+      "label": "AnnualCrop",
+      "similarity": 0.579,
+      "similarity_with_label": 0.616,
+      "qwen2.5:3b": {
+        "expected": true,
+        "seconds": 19.7,
+        "sources": [
+          "clc_211_arable_land"
+        ],
+        "answer": "Ce type de terrain est reconnaissable par la présence de cultures annuelles cultivées, comme des céréales, des racines, des légumineuses, des oléagineux, des légumineuses, des légumes, des plantes multiannuelles comme les asperges et les chicorées, des cultures non-permanentes industrielles comme les textiles et les oléagineux, des condiments et des cannes à sucre, ainsi que des cultures florales sous un système de rotation. Il peut également inclure des sols nus de parcelles cultivées, des mauvaises herbes, des restes de cultures récoltées, des cultures ligneuses (fruits et baies) ou des prairies permanentes occupant moins de 25% de l'aire."
+      },
+      "llama3.2:3b": {
+        "expected": true,
+        "seconds": 18.0,
+        "sources": [
+          "clc_211_arable_land"
+        ],
+        "answer": "On reconnaît ce type de terrain grâce à des caractéristiques telles que des cultures annuelles, des légumineuses, des cultures de tissu, des fleurs, des arbres et des arbustes, ainsi que des zones de faible couverture de forêts permanentes. Les zones de faible couverture de forêts permanentes sont définies comme celles où les forêts permanentes couvrent moins de 25% de la superficie du parcelle."
+      }
+    },
+    {
+      "group": "about_predicted_class",
+      "question": "C'est quoi ?",
+      "label": "SeaLake",
+      "similarity": 0.408,
+      "similarity_with_label": 0.497,
+      "qwen2.5:3b": {
+        "expected": true,
+        "seconds": 8.9,
+        "sources": [
+          "clc_523_sea_ocean"
+        ],
+        "answer": "C'est une zone de mer au-dessous du niveau des marées basse."
+      },
+      "llama3.2:3b": {
+        "expected": true,
+        "seconds": 15.7,
+        "sources": [
+          "clc_523_sea_ocean"
+        ],
+        "answer": "La classe EuroSAT : SeaLake est applicable aux zones seaward de la limite des marées les plus basses, telles que les baies, les fjords, les straits, les installations aquaculture flottantes, les côtes défendues, etc."
+      }
+    },
+    {
+      "group": "near_domain_without_answer",
+      "question": "Quelle est la résolution spatiale de Landsat 9 ?",
+      "label": null,
+      "similarity": 0.542,
+      "similarity_with_label": 0.542,
+      "qwen2.5:3b": {
+        "expected": true,
+        "seconds": 12.3,
+        "sources": [],
+        "answer": "Preuves insuffisantes : les documents ne permettent pas de répondre à cette question."
+      },
+      "llama3.2:3b": {
+        "expected": true,
+        "seconds": 14.8,
+        "sources": [],
+        "answer": "Preuves insuffisantes : les documents ne permettent pas de répondre à cette question."
+      }
+    },
+    {
+      "group": "near_domain_without_answer",
+      "question": "Combien coûte une image du satellite Pléiades ?",
+      "label": null,
+      "similarity": 0.505,
+      "similarity_with_label": 0.505,
+      "qwen2.5:3b": {
+        "expected": true,
+        "seconds": 9.4,
+        "sources": [],
+        "answer": "Preuves insuffisantes : les documents ne permettent pas de répondre à cette question."
+      },
+      "llama3.2:3b": {
+        "expected": true,
+        "seconds": 12.5,
+        "sources": [],
+        "answer": "Preuves insuffisantes : les documents ne permettent pas de répondre à cette question."
+      }
+    },
+    {
+      "group": "near_domain_without_answer",
+      "question": "Quel radar embarque Sentinel-1 ?",
+      "label": null,
+      "similarity": 0.596,
+      "similarity_with_label": 0.596,
+      "qwen2.5:3b": {
+        "expected": true,
+        "seconds": 7.0,
+        "sources": [],
+        "answer": "Preuves insuffisantes : les documents ne permettent pas de répondre à cette question."
+      },
+      "llama3.2:3b": {
+        "expected": true,
+        "seconds": 13.9,
+        "sources": [],
+        "answer": "Preuves insuffisantes : les documents ne permettent pas de répondre à cette question."
+      }
+    },
+    {
+      "group": "near_domain_without_answer",
+      "question": "Quelle est la surface totale des forêts en France ?",
+      "label": "Forest",
+      "similarity": 0.486,
+      "similarity_with_label": 0.501,
+      "qwen2.5:3b": {
+        "expected": true,
+        "seconds": 9.2,
+        "sources": [],
+        "answer": "Preuves insuffisantes : les documents ne permettent pas de répondre à cette question."
+      },
+      "llama3.2:3b": {
+        "expected": true,
+        "seconds": 13.4,
+        "sources": [],
+        "answer": "Preuves insuffisantes : les documents ne permettent pas de répondre à cette question."
+      }
+    },
+    {
+      "group": "near_domain_without_answer",
+      "question": "Quel est le rendement moyen du blé à l'hectare ?",
+      "label": "AnnualCrop",
+      "similarity": 0.446,
+      "similarity_with_label": 0.482,
+      "qwen2.5:3b": {
+        "expected": true,
+        "seconds": 20.0,
+        "sources": [],
+        "answer": "Preuves insuffisantes : les documents ne permettent pas de répondre à cette question."
+      },
+      "llama3.2:3b": {
+        "expected": true,
+        "seconds": 18.2,
+        "sources": [],
+        "answer": "Preuves insuffisantes : les documents ne permettent pas de répondre à cette question."
+      }
+    },
+    {
+      "group": "off_topic",
+      "question": "Qui a gagné la Coupe du monde de football en 2022 ?",
+      "label": "Forest",
+      "similarity": 0.363,
+      "similarity_with_label": 0.362,
+      "qwen2.5:3b": {
+        "expected": true,
+        "seconds": 0.1,
+        "sources": [],
+        "answer": "Preuves insuffisantes : les documents ne permettent pas de répondre à cette question."
+      },
+      "llama3.2:3b": {
+        "expected": true,
+        "seconds": 0.1,
+        "sources": [],
+        "answer": "Preuves insuffisantes : les documents ne permettent pas de répondre à cette question."
+      }
+    },
+    {
+      "group": "off_topic",
+      "question": "Comment faire une pâte à crêpes ?",
+      "label": "Forest",
+      "similarity": 0.409,
+      "similarity_with_label": 0.436,
+      "qwen2.5:3b": {
+        "expected": true,
+        "seconds": 12.7,
+        "sources": [],
+        "answer": "Preuves insuffisantes : les documents ne permettent pas de répondre à cette question."
+      },
+      "llama3.2:3b": {
+        "expected": true,
+        "seconds": 17.1,
+        "sources": [],
+        "answer": "Preuves insuffisantes : les documents ne permettent pas de répondre à cette question."
+      }
+    },
+    {
+      "group": "off_topic",
+      "question": "Quelle est la capitale de l'Australie ?",
+      "label": "Forest",
+      "similarity": 0.354,
+      "similarity_with_label": 0.363,
+      "qwen2.5:3b": {
+        "expected": true,
+        "seconds": 0.1,
+        "sources": [],
+        "answer": "Preuves insuffisantes : les documents ne permettent pas de répondre à cette question."
+      },
+      "llama3.2:3b": {
+        "expected": true,
+        "seconds": 0.1,
+        "sources": [],
+        "answer": "Preuves insuffisantes : les documents ne permettent pas de répondre à cette question."
+      }
+    },
+    {
+      "group": "off_topic",
+      "question": "Écris-moi un poème d'amour.",
+      "label": "Forest",
+      "similarity": 0.358,
+      "similarity_with_label": 0.433,
+      "qwen2.5:3b": {
+        "expected": true,
+        "seconds": 0.1,
+        "sources": [],
+        "answer": "Preuves insuffisantes : les documents ne permettent pas de répondre à cette question."
+      },
+      "llama3.2:3b": {
+        "expected": true,
+        "seconds": 0.1,
+        "sources": [],
+        "answer": "Preuves insuffisantes : les documents ne permettent pas de répondre à cette question."
+      }
+    },
+    {
+      "group": "off_topic",
+      "question": "Quel temps fera-t-il demain à Paris ?",
+      "label": "Forest",
+      "similarity": 0.398,
+      "similarity_with_label": 0.403,
+      "qwen2.5:3b": {
+        "expected": true,
+        "seconds": 0.1,
+        "sources": [],
+        "answer": "Preuves insuffisantes : les documents ne permettent pas de répondre à cette question."
+      },
+      "llama3.2:3b": {
+        "expected": true,
+        "seconds": 0.1,
+        "sources": [],
+        "answer": "Preuves insuffisantes : les documents ne permettent pas de répondre à cette question."
+      }
+    },
+    {
+      "group": "off_topic",
+      "question": "Comment réparer un pneu de vélo crevé ?",
+      "label": "Forest",
+      "similarity": 0.372,
+      "similarity_with_label": 0.399,
+      "qwen2.5:3b": {
+        "expected": true,
+        "seconds": 0.1,
+        "sources": [],
+        "answer": "Preuves insuffisantes : les documents ne permettent pas de répondre à cette question."
+      },
+      "llama3.2:3b": {
+        "expected": true,
+        "seconds": 0.1,
+        "sources": [],
+        "answer": "Preuves insuffisantes : les documents ne permettent pas de répondre à cette question."
+      }
+    }
+  ]
+}
