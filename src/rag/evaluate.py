@@ -26,6 +26,13 @@ from src.rag.retriever import retrieve
 
 GRADE = "juste / partiel / faux"
 UNSUPPORTED = "affirmation non étayée (oui / non)"
+DEFINITIONS = {
+    "affirmation non étayée": "affirmation absente des passages reçus par le LLM, ou présente "
+    "dans ces passages mais pour une autre classe",
+    "erreur de recherche": "réponse fausse, et le bon passage n'a pas été entièrement retrouvé",
+    "erreur du LLM": "réponse fausse alors que le bon passage a été retrouvé, ou réponse donnée "
+    "à une question sans réponse dans les documents",
+}
 WARM_UP = "Quelles sont les limites du NDVI ?"  # not in the grid, only loads the models
 
 
@@ -153,8 +160,8 @@ def main() -> None:
     metrics_dir = resolve_path(config, "reports") / "metrics"
     report_path, table_path = metrics_dir / "rag.json", metrics_dir / "rag_grading.csv"
     if args.score:
-        results = json.loads(report_path.read_text(encoding="utf-8"))
-        score(table_path, results)
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+        score(table_path, report["results"])
     else:
         if table_path.exists():  # it may already contain grades
             raise SystemExit(f"{table_path} existe déjà : déplacez-le avant de relancer.")
@@ -169,8 +176,10 @@ def main() -> None:
             results[name] = {"summary": summarize(rows), "rows": rows}
             ollama.generate(model=candidate["llm_model"], keep_alive=0)  # frees the memory
         write_grading_table(table_path, questions, results)
+        # The limits are written by hand after the analysis; --score keeps them.
+        report = {"definitions": DEFINITIONS, "limits": [], "results": results}
     report_path.write_text(
-        json.dumps(results, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
 
 
