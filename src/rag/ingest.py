@@ -136,7 +136,9 @@ def open_vector_store(config: dict[str, Any], check_model: bool = False) -> Chro
         The vector store, used by both the ingestion and the retriever.
     """
     embeddings = OllamaEmbeddings(
-        model=config["rag"]["embedding_model"], validate_model_on_init=check_model
+        model=config["rag"]["embedding_model"],
+        keep_alive=config["rag"]["keep_alive"],
+        validate_model_on_init=check_model,
     )
     return Chroma(
         collection_name=COLLECTION,

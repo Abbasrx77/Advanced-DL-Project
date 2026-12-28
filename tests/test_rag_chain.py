@@ -122,6 +122,18 @@ def test_invalid_json_gives_a_clear_message(build, reply):
     assert result.insufficient_evidence
 
 
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Une phrase courte, sans point", "Une phrase courte, sans point"),  # under the limit
+        ("Voir la classe 1.2.1 ici. Puis des champs de.", "Voir la classe 1.2.1 ici."),
+        ("Des champs, des routes, des murs, des champs", "Des champs, des routes, des murs, des…"),
+    ],
+)
+def test_answer_stopped_by_the_limit_ends_on_a_sentence(text, expected):
+    assert chain.end_on_sentence(text, limit=40) == expected
+
+
 def test_ollama_stopped_gives_a_clear_message(build):
     rag, _, _ = build(ConnectionError("connection refused"))
     result = rag.ask("Qu'est-ce qu'une forêt ?")

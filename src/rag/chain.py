@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import re
 from typing import Any
 
 import httpx
@@ -20,7 +21,8 @@ logger = logging.getLogger(__name__)
 SYSTEM_PROMPT = """Tu réponds à des questions sur l'occupation des sols, EuroSAT et Sentinel-2.
 Règles :
 - Utilise uniquement les passages numérotés. N'ajoute aucune connaissance extérieure.
-- reponse : une à trois phrases complètes en français, même si les passages sont en anglais.
+- reponse : deux phrases courtes et complètes, trois au maximum, en français même si les passages
+  sont en anglais. Résume : ne recopie pas les longues listes.
 - passages_utilises : les numéros des passages qui contiennent la réponse.
 - preuves_insuffisantes : true si les passages ne répondent pas à la question posée, par exemple
   s'ils parlent d'un autre satellite, d'un autre lieu ou d'un autre sujet."""
@@ -58,6 +60,16 @@ def format_passages(passages: list[Document]) -> str:
     return "\n\n".join(blocks)
 
 
+def end_on_sentence(text: str, limit: int) -> str:
+    """Remove the unfinished sentence of an answer stopped by the length limit."""
+    if len(text) < limit:
+        return text
+    # A space must follow: "1.2.1" is not the end of a sentence, nor is a dot added at the limit.
+    ends = [match.end() for match in re.finditer(r"[.!?](?=\s)", text)]
+    # Without any complete sentence, "…" shows that the answer is cut.
+    return text[: ends[-1]] if ends else text.rsplit(" ", 1)[0] + "…"
+
+
 class RagPipeline:
     """Retriever + local LLM (Ollama).
 
@@ -70,12 +82,16 @@ class RagPipeline:
         self.store = open_vector_store(config)
         if not self.store.get(limit=1)["ids"]:
             raise RuntimeError("base vectorielle vide : lancez `python -m src.rag.ingest`")
+        schema = LLMAnswer.model_json_schema()
+        # Small models sometimes repeat a list for ever: this forces them to close the JSON.
+        schema["properties"]["reponse"]["maxLength"] = self.config["max_answer_chars"]
         self.llm = ChatOllama(
             model=self.config["llm_model"],
             temperature=self.config["temperature"],
             num_ctx=self.config["num_ctx"],
             num_predict=self.config["max_answer_tokens"],
-            format=LLMAnswer.model_json_schema(),  # Ollama can only write JSON of this form
+            keep_alive=self.config["keep_alive"],
+            format=schema,  # Ollama can only write JSON of this form
         )
 
     def ask(self, question: str, predicted_label: str | None = None) -> RagAnswer:
@@ -106,7 +122,8 @@ class RagPipeline:
         # An answer that cites no passage is not supported by the documents.
         if result.preuves_insuffisantes or not sources:
             return RagAnswer(INSUFFICIENT, sources=[], insufficient_evidence=True)
-        return RagAnswer(result.reponse, sources=sources, insufficient_evidence=False)
+        text = end_on_sentence(result.reponse, self.config["max_answer_chars"])
+        return RagAnswer(text, sources=sources, insufficient_evidence=False)
 
     def _call_llm(
         self, question: str, predicted_label: str | None, passages: list[Document]

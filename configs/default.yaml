@@ -81,7 +81,9 @@ rag:
   min_similarity: 0.40        # en dessous, question hors sujet : le LLM n'est pas appelé
   temperature: 0              # réponses reproductibles
   num_ctx: 4096               # contexte du LLM ; trop petit, Ollama tronque le prompt sans prévenir
+  max_answer_chars: 500       # environ trois phrases ; coupe une liste répétée sans fin
   max_answer_tokens: 300
+  keep_alive: 7200            # secondes : les modèles restent en mémoire 2 h après chaque question
   chroma_dir: chroma_db/      # base vectorielle, ignorée par Git
   chunk_size: 1000            # en caractères
   chunk_overlap: 150
